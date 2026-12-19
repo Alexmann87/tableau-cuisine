@@ -81,6 +81,17 @@
                 border-radius: 10px; cursor: pointer; z-index: 11; }
   #fermerSemaine { position: fixed; top: 16px; right: 20px; font-size: 20px; padding: 10px 18px; background: #2f3b36;
                    color: #fff; border-radius: 10px; cursor: pointer; z-index: 11; }
+  /* Marchés financiers : bandeau en bas de la colonne de droite */
+  #marches { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 30px 10px; background: #efe6d6;
+             border-top: 1px solid #e3d9c9; }
+  #marches .t { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #7a6e66; margin-bottom: 2px; }
+  #marches .m { float: left; width: 25%; }
+  #marches .n { font-size: 16px; color: #7a6e66; }
+  #marches .v { font-size: 25px; font-weight: 600; color: #2f3b36; }
+  #marches .var { font-size: 17px; }
+  #marches .hausse { color: #1d7a3e; } #marches .baisse { color: #b3261e; }
+  #marches:after { content: ""; display: block; clear: both; }
+  body.nuit #marches { background: #161616; border-color: #222; } body.nuit #marches .v { color: #999; }
   /* Nuit : écran plus sombre de 22 h à 6 h */
   body.nuit { background: #111; color: #888; }
   body.nuit .gauche { background: #000; color: #777; }
@@ -101,7 +112,7 @@
   <div class="menu" id="menu"></div>
   <div id="etat"></div>
 </div>
-<div class="droite"><div id="btnSemaine" onclick="ouvrirSemaine(0)">Semaine ›</div><div id="rappels"></div><div id="agenda"></div></div>
+<div class="droite"><div id="btnSemaine" onclick="ouvrirSemaine(0)">Semaine ›</div><div id="rappels"></div><div id="agenda"></div><div id="marches"></div></div>
 <div id="semaine"><div id="semaineNav" onclick="basculerSemaine()"></div><div id="fermerSemaine" onclick="fermerSemaine()">Fermer ×</div><h1 id="semaineTitre"></h1><div id="semaineGrille"></div></div>
 <div id="recette"><div id="fermer" onclick="fermerRecette()">Fermer ×</div><h1 id="recetteTitre"></h1><div class="texte" id="recetteTexte"></div></div>
 
@@ -404,7 +415,34 @@ function afficherEtat() {
   }
 }
 
-function toutAfficher() { afficherHeure(); afficherMeteo(); afficherAgenda(); afficherEtat(); }
+// Marchés financiers : valeur, variation du jour et sur 5 séances (environ une semaine)
+function nombre(x, dec) {
+  var t = x.toFixed(dec).split('.');
+  t[0] = t[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return t.join(',');
+}
+function variation(x, libelle) {
+  if (x === null || x === undefined || isNaN(x)) return '';
+  var cl = x >= 0 ? 'hausse' : 'baisse';
+  return '<span class="' + cl + '">' + libelle + ' ' + (x >= 0 ? '+' : '–') + nombre(Math.abs(x), 1) + ' %</span>';
+}
+function afficherMarches() {
+  var m = donnees && donnees.marches, el = $('marches');
+  if (!m || !m.length) { el.style.display = 'none'; return; }
+  var html = '<div class="t">Marchés · jour et 5 jours</div>';
+  for (var i = 0; i < m.length; i++) {
+    var x = m[i];
+    html += '<div class="m"><div class="n">' + echapper(x.nom) + '</div>' +
+      (x.valeur === null || x.valeur === undefined ? '<div class="v">–</div>' :
+        '<div class="v">' + nombre(x.valeur, x.decimales || 0) + '</div>' +
+        '<div class="var">' + variation(x.jour, 'jour') + '<br>' + variation(x.semaine, '5 j') + '</div>') +
+      '</div>';
+  }
+  el.innerHTML = html;
+  el.style.display = 'block';
+}
+
+function toutAfficher() { afficherHeure(); afficherMeteo(); afficherAgenda(); afficherMarches(); afficherEtat(); }
 
 // Réception des nouvelles données (appel « JSONP », compatible vieux Safari)
 function recu(d) {
