@@ -14,8 +14,8 @@
     -webkit-text-size-adjust: 100%; overflow: hidden;
   }
   .gauche { float: left; width: 38%; height: 100%; box-sizing: border-box; -webkit-box-sizing: border-box;
-            padding: 28px 24px; background: #ec6f55; color: #fff;
-            background: -webkit-linear-gradient(top, #f07d5f, #e4604f); background: linear-gradient(to bottom, #f07d5f, #e4604f); }
+            padding: 28px 24px; background: #f38f76; color: #fff; text-shadow: 0 1px 2px rgba(150,50,30,.25);
+            background: -webkit-linear-gradient(top, #f8a088, #f08369); background: linear-gradient(to bottom, #f8a088, #f08369); }
   .droite { margin-left: 38%; height: 100%; box-sizing: border-box; -webkit-box-sizing: border-box;
             padding: 22px 30px; overflow: hidden; }
   #heure { font-size: 96px; font-weight: 200; line-height: 1; letter-spacing: -2px; }
@@ -57,7 +57,7 @@
              color: #2b2420; padding: 30px 40px; overflow-y: scroll; -webkit-overflow-scrolling: touch; z-index: 10; }
   #recette h1 { margin: 0 120px 16px 0; font-size: 40px; color: #e0573f; }
   #recette .texte { font-size: 28px; line-height: 1.45; white-space: pre-wrap; }
-  #fermer { position: fixed; top: 20px; right: 24px; font-size: 24px; padding: 12px 22px; background: #ec6f55;
+  #fermer { position: fixed; top: 20px; right: 24px; font-size: 24px; padding: 12px 22px; background: #f08369;
             color: #fff; border-radius: 10px; cursor: pointer; z-index: 11; }
   .qui { display: inline-block; font-size: 18px; font-weight: 700; color: #fff; border-radius: 6px; padding: 1px 8px;
          margin-right: 8px; vertical-align: 4px; }
@@ -65,7 +65,7 @@
   .enfants h3 { margin: 0 0 6px; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; opacity: .6; font-weight: 600; }
   .enfants div { font-size: 24px; padding: 4px 0; }
   .enfants .qui { vertical-align: 2px; }
-  #btnSemaine { position: absolute; top: 14px; right: 18px; font-size: 18px; padding: 8px 14px; background: #ec6f55;
+  #btnSemaine { position: absolute; top: 14px; right: 18px; font-size: 18px; padding: 8px 14px; background: #f08369;
                 color: #fff; border-radius: 8px; cursor: pointer; z-index: 5; }
   .droite { position: relative; }
   #semaine { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fff6f1; z-index: 10;
@@ -80,7 +80,7 @@
   #semaine .case b { display: block; font-size: 13px; color: #8a6d66; }
   #semaineNav { position: fixed; top: 16px; right: 150px; font-size: 20px; padding: 10px 18px; background: #f6dcd2;
                 border-radius: 10px; cursor: pointer; z-index: 11; }
-  #fermerSemaine { position: fixed; top: 16px; right: 20px; font-size: 20px; padding: 10px 18px; background: #ec6f55;
+  #fermerSemaine { position: fixed; top: 16px; right: 20px; font-size: 20px; padding: 10px 18px; background: #f08369;
                    color: #fff; border-radius: 10px; cursor: pointer; z-index: 11; }
   /* Marchés financiers : bandeau en bas de la colonne de droite */
   #marches { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 30px 10px; background: #ffe9e1;
@@ -475,8 +475,8 @@ setInterval(afficherAgenda, 60000);             // compte à rebours, et « Dema
 setInterval(rafraichir, RAFRAICHIR_MIN * 60000);
 
 // Mises à jour de la page (sans rien toucher sur l'iPad)
-// VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v8 – … »).
-var VERSION_PAGE = 'v8';
+// VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v9 – … »).
+var VERSION_PAGE = 'v9';
 var versionEnLigne = null;
 function prendreNouvelleVersion() {
   try { window.applicationCache.swapCache(); } catch (e) {}
