@@ -85,11 +85,12 @@
   #marches { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 30px 10px; background: #efe6d6;
              border-top: 1px solid #e3d9c9; }
   #marches .t { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #7a6e66; margin-bottom: 2px; }
-  #marches .m { float: left; width: 25%; }
+  #marches .m { float: left; width: 20%; }
   #marches .n { font-size: 16px; color: #7a6e66; }
   #marches .v { font-size: 25px; font-weight: 600; color: #2f3b36; }
   #marches .var { font-size: 17px; }
-  #marches .hausse { color: #1d7a3e; } #marches .baisse { color: #b3261e; }
+  #marches .hausse { color: #2f7f86; } #marches .baisse { color: #c0623d; }
+  #marches .fl { font-size: 13px; }
   #marches:after { content: ""; display: block; clear: both; }
   body.nuit #marches { background: #161616; border-color: #222; } body.nuit #marches .v { color: #999; }
   /* Nuit : écran plus sombre de 22 h à 6 h */
@@ -424,18 +425,19 @@ function nombre(x, dec) {
 function variation(x, libelle) {
   if (x === null || x === undefined || isNaN(x)) return '';
   var cl = x >= 0 ? 'hausse' : 'baisse';
-  return '<span class="' + cl + '">' + libelle + ' ' + (x >= 0 ? '+' : '–') + nombre(Math.abs(x), 1) + ' %</span>';
+  return '<span class="' + cl + '">' + libelle + ' <span class="fl">' + (x >= 0 ? '▲' : '▼') + '</span> ' + nombre(Math.abs(x), 1) + ' %</span>';
 }
 function afficherMarches() {
   var m = donnees && donnees.marches, el = $('marches');
   if (!m || !m.length) { el.style.display = 'none'; return; }
-  var html = '<div class="t">Marchés · jour et 5 jours</div>';
+  var dc = m[0].date ? lireDate(m[0].date) : null;
+  var html = '<div class="t">Marchés · clôture' + (dc ? ' du ' + JOURS[dc.getDay()].substr(0, 3) + '. ' + dc.getDate() + ' ' + MOIS[dc.getMonth()] : '') + ' · sur 1 jour et 5 jours</div>';
   for (var i = 0; i < m.length; i++) {
     var x = m[i];
     html += '<div class="m"><div class="n">' + echapper(x.nom) + '</div>' +
       (x.valeur === null || x.valeur === undefined ? '<div class="v">–</div>' :
         '<div class="v">' + nombre(x.valeur, x.decimales || 0) + '</div>' +
-        '<div class="var">' + variation(x.jour, 'jour') + '<br>' + variation(x.semaine, '5 j') + '</div>') +
+        '<div class="var">' + variation(x.jour, '1 j') + '<br>' + variation(x.semaine, '5 j') + '</div>') +
       '</div>';
   }
   el.innerHTML = html;
