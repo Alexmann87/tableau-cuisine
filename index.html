@@ -473,14 +473,35 @@ setInterval(function () { afficherHeure(); afficherEtat(); }, 20000);
 setInterval(afficherAgenda, 60000);             // compte à rebours, et « Demain » devient « Aujourd'hui » à minuit
 setInterval(rafraichir, RAFRAICHIR_MIN * 60000);
 
-// Nouvelle version de la page disponible : on la prend (seulement si on est en ligne, sinon on garde l'ancienne)
-try {
-  window.applicationCache.addEventListener('updateready', function () {
-    try { window.applicationCache.swapCache(); } catch (e) {}
-    location.reload();
-  }, false);
-  setInterval(function () { try { window.applicationCache.update(); } catch (e) {} }, 6 * 3600000);
-} catch (e) {}
+// Mises à jour de la page (sans rien toucher sur l'iPad)
+// VERSION_PAGE doit être identique au numéro écrit dans manifest.appcache (« … cuisine v6 – … »).
+var VERSION_PAGE = 'v6';
+function prendreNouvelleVersion() {
+  try { window.applicationCache.swapCache(); } catch (e) {}
+  location.reload();
+}
+function verifierVersion() {
+  try {
+    if (window.applicationCache && window.applicationCache.status === 4) { prendreNouvelleVersion(); return; }
+    var x = new XMLHttpRequest();
+    x.open('GET', 'manifest.appcache?t=' + new Date().getTime(), true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || x.status !== 200) return;
+      if (x.responseText.indexOf('cuisine ' + VERSION_PAGE + ' ') < 0) {
+        // Une nouvelle version est publiée : on la télécharge, la page se rechargera toute seule
+        try { window.applicationCache.update(); } catch (e) {}
+      }
+    };
+    x.send();
+  } catch (e) {}
+}
+try { window.applicationCache.addEventListener('updateready', prendreNouvelleVersion, false); } catch (e) {}
+// Quand on revient sur l'écran (l'app était en arrière-plan) : nouvelles données + vérification de version
+function auRetour() { if (!document.hidden) { rafraichir(); verifierVersion(); } }
+try { document.addEventListener('visibilitychange', auRetour, false); } catch (e) {}
+try { window.addEventListener('pageshow', auRetour, false); } catch (e) {}
+setTimeout(verifierVersion, 20000);
+setInterval(verifierVersion, 15 * 60000);
 </script>
 </body>
 </html>
