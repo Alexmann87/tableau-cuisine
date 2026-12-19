@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr" manifest="cuisine.appcache">
+<head>
+<meta charset="utf-8">
+<title>Cuisine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuisine">
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    background: #f5efe4; color: #2b2420;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%; overflow: hidden;
+  }
+  .gauche { float: left; width: 38%; height: 100%; box-sizing: border-box; -webkit-box-sizing: border-box;
+            padding: 28px 24px; background: #2f3b36; color: #f5efe4; }
+  .droite { margin-left: 38%; height: 100%; box-sizing: border-box; -webkit-box-sizing: border-box;
+            padding: 22px 30px; overflow: hidden; }
+  #heure { font-size: 96px; font-weight: 200; line-height: 1; letter-spacing: -2px; }
+  #date { font-size: 30px; margin-top: 8px; text-transform: capitalize; }
+  .meteo { margin-top: 36px; }
+  #maintenant { font-size: 60px; font-weight: 300; }
+  #maintenant .ic { font-size: 56px; }
+  #ville { font-size: 18px; opacity: .7; margin-bottom: 18px; }
+  .prev { margin-top: 10px; font-size: 22px; }
+  .prev div { padding: 6px 0; border-top: 1px solid rgba(245,239,228,.15); }
+  .prev .j { display: inline-block; width: 64px; text-transform: capitalize; opacity: .8; }
+  .prev .ic { display: inline-block; width: 44px; }
+  .prev .p { font-size: 17px; opacity: .7; }
+  .jour { margin-bottom: 18px; }
+  .jour h2 { margin: 0 0 6px; font-size: 22px; font-weight: 700; color: #b5532f;
+             text-transform: uppercase; letter-spacing: 1px; }
+  .jour h2 span { color: #7a6e66; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .ev { font-size: 30px; line-height: 1.25; padding: 8px 0; border-bottom: 1px solid #e3d9c9; }
+  .ev .h { display: inline-block; min-width: 96px; margin-right: 12px; font-weight: 700; color: #2f3b36; }
+  .ev .l { display: block; font-size: 19px; color: #7a6e66; margin-left: 110px; }
+  .ev .jusq { font-size: 19px; color: #7a6e66; }
+  .vide { font-size: 26px; color: #9a8f86; padding: 6px 0; }
+  #etat { position: absolute; bottom: 10px; left: 24px; font-size: 14px; opacity: .55; }
+  #etat.alerte { opacity: 1; color: #ffb38a; }
+  .gauche { position: relative; overflow: hidden; }
+  .menu { margin-top: 26px; }
+  .menu h3 { margin: 0 0 6px; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; opacity: .6; font-weight: 600; }
+  .plat { font-size: 26px; padding: 10px 12px; margin-bottom: 8px; background: rgba(245,239,228,.1);
+          border-radius: 8px; cursor: pointer; }
+  .plat .q { display: block; font-size: 14px; opacity: .6; text-transform: uppercase; letter-spacing: 1px; }
+  .plat .voir { font-size: 15px; opacity: .6; }
+  .rappels { background: #ffe9a8; border-radius: 10px; padding: 10px 16px; margin: 0 120px 18px 0; }
+  .rappels h2 { margin: 0 0 4px; font-size: 18px; color: #8a5a00; text-transform: uppercase; letter-spacing: 1px; }
+  .rappels div { font-size: 28px; padding: 3px 0; color: #3b2e10; }
+  .ev.bientot .h { color: #b5532f; }
+  .ev .dans { font-size: 19px; color: #fff; background: #b5532f; border-radius: 6px; padding: 1px 8px; margin-left: 8px; white-space: nowrap; }
+  .ev.passe { opacity: .4; }
+  #recette { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fffaf2;
+             color: #2b2420; padding: 30px 40px; overflow-y: scroll; -webkit-overflow-scrolling: touch; z-index: 10; }
+  #recette h1 { margin: 0 120px 16px 0; font-size: 40px; color: #b5532f; }
+  #recette .texte { font-size: 28px; line-height: 1.45; white-space: pre-wrap; }
+  #fermer { position: fixed; top: 20px; right: 24px; font-size: 24px; padding: 12px 22px; background: #2f3b36;
+            color: #fff; border-radius: 10px; cursor: pointer; z-index: 11; }
+  .qui { display: inline-block; font-size: 18px; font-weight: 700; color: #fff; border-radius: 6px; padding: 1px 8px;
+         margin-right: 8px; vertical-align: 4px; }
+  .enfants { margin-top: 22px; }
+  .enfants h3 { margin: 0 0 6px; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; opacity: .6; font-weight: 600; }
+  .enfants div { font-size: 24px; padding: 4px 0; }
+  .enfants .qui { vertical-align: 2px; }
+  #btnSemaine { position: absolute; top: 14px; right: 18px; font-size: 18px; padding: 8px 14px; background: #2f3b36;
+                color: #fff; border-radius: 8px; cursor: pointer; z-index: 5; }
+  .droite { position: relative; }
+  #semaine { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #f5efe4; z-index: 10;
+             padding: 16px 14px; overflow-y: scroll; -webkit-overflow-scrolling: touch; }
+  #semaine h1 { margin: 0 0 10px 6px; font-size: 28px; color: #b5532f; }
+  #semaine table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  #semaine th { font-size: 17px; text-align: left; padding: 6px; color: #7a6e66; border-bottom: 2px solid #e3d9c9; text-transform: capitalize; }
+  #semaine th.auj { color: #b5532f; }
+  #semaine td { vertical-align: top; padding: 6px 4px; border-right: 1px solid #e3d9c9; }
+  #semaine .case { font-size: 15px; line-height: 1.25; padding: 5px 6px; margin-bottom: 6px; background: #fff; border-radius: 6px;
+                   border-left: 5px solid #9a8f86; word-wrap: break-word; }
+  #semaine .case b { display: block; font-size: 13px; color: #7a6e66; }
+  #semaineNav { position: fixed; top: 16px; right: 150px; font-size: 20px; padding: 10px 18px; background: #e3d9c9;
+                border-radius: 10px; cursor: pointer; z-index: 11; }
+  #fermerSemaine { position: fixed; top: 16px; right: 20px; font-size: 20px; padding: 10px 18px; background: #2f3b36;
+                   color: #fff; border-radius: 10px; cursor: pointer; z-index: 11; }
+  /* Marchés financiers : bandeau en bas de la colonne de droite */
+  #marches { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 30px 10px; background: #efe6d6;
+             border-top: 1px solid #e3d9c9; }
+  #marches .t { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #7a6e66; margin-bottom: 2px; }
+  #marches .m { float: left; width: 20%; }
+  #marches .n { font-size: 16px; color: #7a6e66; }
+  #marches .v { font-size: 25px; font-weight: 600; color: #2f3b36; }
+  #marches .var { font-size: 17px; }
+  #marches .hausse { color: #2f7f86; } #marches .baisse { color: #c0623d; }
+  #marches .fl { font-size: 13px; }
+  #marches:after { content: ""; display: block; clear: both; }
+  body.nuit #marches { background: #161616; border-color: #222; } body.nuit #marches .v { color: #999; }
+  /* Nuit : écran plus sombre de 22 h à 6 h */
+  body.nuit { background: #111; color: #888; }
+  body.nuit .gauche { background: #000; color: #777; }
+  body.nuit .ev { border-color: #222; } body.nuit .ev .h { color: #999; }
+  body.nuit .jour h2 { color: #8a5a45; }
+</style>
+</head>
+<body>
+<div class="gauche">
+  <div id="heure">--:--</div>
+  <div id="date"></div>
+  <div class="meteo">
+    <div id="maintenant"></div>
+    <div id="ville"></div>
+    <div class="prev" id="prev"></div>
+  </div>
+  <div class="enfants" id="enfants"></div>
+  <div class="menu" id="menu"></div>
+  <div id="etat"></div>
+</div>
+<div class="droite"><div id="btnSemaine" onclick="ouvrirSemaine(0)">Semaine ›</div><div id="rappels"></div><div id="agenda"></div><div id="marches"></div></div>
+<div id="semaine"><div id="semaineNav" onclick="basculerSemaine()"></div><div id="fermerSemaine" onclick="fermerSemaine()">Fermer ×</div><h1 id="semaineTitre"></h1><div id="semaineGrille"></div></div>
+<div id="recette"><div id="fermer" onclick="fermerRecette()">Fermer ×</div><h1 id="recetteTitre"></h1><div class="texte" id="recetteTexte"></div></div>
+
+<script>
+// Tableau de la cuisine – version 3 (hébergée, fonctionne hors connexion).
+// Page volontairement écrite en JavaScript ancien (ES5) pour le vieil iPad.
+// L'identifiant du script Google est passé après le # de l'adresse (il n'est pas écrit dans ce fichier public).
+var ID_SCRIPT = '';
+try {
+  var h = (location.hash || '').replace('#', '');
+  if (/^AKfy[\w-]+$/.test(h)) { localStorage.setItem('tableauCuisineId', h); }
+  ID_SCRIPT = localStorage.getItem('tableauCuisineId') || h;
+} catch (e) { ID_SCRIPT = (location.hash || '').replace('#', ''); }
+var ADRESSE = ID_SCRIPT ? 'https://script.google.com/macros/s/' + ID_SCRIPT + '/exec' : '';
+var RAFRAICHIR_MIN = 10;
+
+var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août',
+            'septembre', 'octobre', 'novembre', 'décembre'];
+
+var donnees = null, derniereReussite = null;
+
+function $(id) { return document.getElementById(id); }
+function deux(n) { return (n < 10 ? '0' : '') + n; }
+function echapper(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+// "2026-12-24T19:00" -> Date locale (sans passer par Date.parse, peu fiable sur iOS 8)
+function lireDate(s) {
+  var p = s.split(/[-T:]/);
+  return new Date(+p[0], +p[1] - 1, +p[2], +(p[3] || 0), +(p[4] || 0));
+}
+function cleJour(d) { return d.getFullYear() + '-' + deux(d.getMonth() + 1) + '-' + deux(d.getDate()); }
+// Icônes météo dessinées en SVG (les emoji récents ne s'affichent pas sur iOS 8-9)
+var SOLEIL = '<circle cx="12" cy="12" r="5" fill="#f6c343"/><g stroke="#f6c343" stroke-width="2" stroke-linecap="round">' +
+  '<line x1="12" y1="1.5" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22.5"/><line x1="1.5" y1="12" x2="4" y2="12"/>' +
+  '<line x1="20" y1="12" x2="22.5" y2="12"/><line x1="4.6" y1="4.6" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.4" y2="19.4"/>' +
+  '<line x1="4.6" y1="19.4" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.4" y2="4.6"/></g>';
+var NUAGE = '<path d="M7 19h10.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.4 9.6 4.7 4.7 0 0 0 7 19z" fill="#dfe3e6"/>';
+var NUAGE_HAUT = '<path d="M7 15h10.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.4 5.6 4.7 4.7 0 0 0 7 15z" fill="#dfe3e6"/>';
+function svg(contenu, taille) {
+  return '<svg width="' + taille + '" height="' + taille + '" viewBox="0 0 24 24" style="vertical-align:middle">' + contenu + '</svg>';
+}
+function icone(code, taille) {
+  taille = taille || 30;
+  if (code === null || code === undefined) return '';
+  var c;
+  if (code === 0) c = SOLEIL;
+  else if (code <= 2) c = '<g transform="translate(-3,-3) scale(.75)">' + SOLEIL + '</g>' + NUAGE;
+  else if (code === 3) c = NUAGE;
+  else if (code === 45 || code === 48) c = '<g stroke="#dfe3e6" stroke-width="2" stroke-linecap="round"><line x1="3" y1="8" x2="21" y2="8"/><line x1="5" y1="12.5" x2="19" y2="12.5"/><line x1="3" y1="17" x2="21" y2="17"/></g>';
+  else if (code >= 95) c = NUAGE_HAUT + '<path d="M13 14l-4 5h3l-1.5 4.5L15 18h-3l1.5-4z" fill="#f6c343"/>';
+  else if ((code >= 71 && code <= 77) || code === 85 || code === 86) c = NUAGE_HAUT + '<g fill="#ffffff"><circle cx="8" cy="19" r="1.4"/><circle cx="12" cy="21.5" r="1.4"/><circle cx="16" cy="19" r="1.4"/></g>';
+  else c = NUAGE_HAUT + '<g stroke="#6fb3e6" stroke-width="2" stroke-linecap="round"><line x1="8" y1="17.5" x2="7" y2="21"/><line x1="12" y1="17.5" x2="11" y2="21"/><line x1="16" y1="17.5" x2="15" y2="21"/></g>';
+  return svg(c, taille);
+}
+
+function sauver(d) {
+  try { localStorage.setItem('tableauCuisine', JSON.stringify(d)); } catch (e) {}
+}
+function relire() {
+  try { var s = localStorage.getItem('tableauCuisine'); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+}
+
+function afficherHeure() {
+  var n = new Date();
+  $('heure').innerHTML = deux(n.getHours()) + ':' + deux(n.getMinutes());
+  $('date').innerHTML = JOURS[n.getDay()] + ' ' + n.getDate() + ' ' + MOIS[n.getMonth()];
+  var h = n.getHours();
+  document.body.className = (h >= 22 || h < 6) ? 'nuit' : '';
+}
+
+function afficherMeteo() {
+  var m = donnees && donnees.meteo;
+  if (!m) { $('maintenant').innerHTML = ''; $('prev').innerHTML = ''; $('ville').innerHTML = ''; return; }
+  $('maintenant').innerHTML = '<span class="ic">' + icone(m.code, 64) + '</span> ' + m.temp + '°';
+  $('ville').innerHTML = echapper(donnees.ville);
+  var html = '';
+  for (var i = 1; i < m.jours.length; i++) {
+    var j = m.jours[i], d = lireDate(j.date);
+    html += '<div><span class="j">' + JOURS[d.getDay()].substr(0, 3) + '.</span>' +
+            '<span class="ic">' + icone(j.code, 30) + '</span>' + j.max + '° / ' + j.min + '°' +
+            (j.pluie ? ' <span class="p">💧' + j.pluie + '%</span>' : '') + '</div>';
+  }
+  $('prev').innerHTML = html;
+}
+
+var RE_RAPPEL = /^\s*rappel\s*:?\s*/i, RE_MENU = /^\s*menu\s*:?\s*/i, RE_ANNIV = /^\s*anniversaire\s*:?\s*/i;
+var RE_COURS = /^(cours|école|ecole|collège|college|lycée|lycee)\b/i;
+// Membres du foyer : un événement « Prénom : … » prend la couleur de la personne
+var PERSONNES = { 'Alex': '#3b6fb6', 'Julie': '#c2407a', 'Lola': '#7b4bb3', 'Malo': '#2e8b57', 'Alba': '#e07b1f' };
+var ENFANTS_COURS = ['Lola', 'Malo'];
+
+function personne(titre) {
+  var m = /^\s*([A-Za-zÀ-ÿ-]+)\s*:\s*(.*)$/.exec(titre || '');
+  if (m && PERSONNES[m[1]]) return { nom: m[1], reste: m[2], couleur: PERSONNES[m[1]] };
+  return null;
+}
+function pastille(p) { return '<span class="qui" style="background:' + p.couleur + '">' + p.nom + '</span>'; }
+function titreAffiche(titre) {
+  var p = personne(titre);
+  return p ? pastille(p) + echapper(p.reste) : echapper(titre);
+}
+function texteAnniv(titre, annee) {
+  var r = titre.replace(RE_ANNIV, ''), m = /^(.*?)\s*\((\d{4})\)\s*$/.exec(r), nom = m ? m[1] : r;
+  var de = /^[AEIOUYÉÈaeiouyéè]/.test(nom) ? 'd\'' : 'de ';
+  return 'Anniversaire ' + de + nom + (m ? ' – ' + (annee - (+m[2])) + ' ans' : '');
+}
+function estCours(titre) { var p = personne(titre); return p && RE_COURS.test(p.reste) ? p : null; }
+var platsAffiches = [];
+
+function afficherAgenda() {
+  var evs = (donnees && donnees.evenements) || [];
+  var parJour = {}, rappels = [], menus = [];
+  var maintenant = new Date();
+  var auj = new Date(); auj.setHours(0, 0, 0, 0);
+  var demain = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + 1);
+  for (var i = 0; i < evs.length; i++) {
+    var e = evs[i], d = lireDate(e.debut), f = lireDate(e.fin);
+    if (RE_RAPPEL.test(e.titre)) {
+      // rappel : affiché le(s) jour(s) qu'il couvre, dans l'encadré jaune
+      if (d < demain && (f > auj || cleJour(d) === cleJour(auj))) rappels.push(e.titre.replace(RE_RAPPEL, ''));
+      continue;
+    }
+    if (RE_MENU.test(e.titre)) { menus.push(e); continue; }
+    if (estCours(e.titre)) continue; // horaires de cours : affichés dans « Les enfants » et la vue semaine
+    if (RE_ANNIV.test(e.titre)) {
+      if (cleJour(d) === cleJour(auj)) { rappels.push(texteAnniv(e.titre, d.getFullYear()) + ' !'); continue; }
+      (parJour[cleJour(d)] = parJour[cleJour(d)] || []).push({ h: '', e: { titre: texteAnniv(e.titre, d.getFullYear()), lieu: '' }, tri: '' });
+      continue;
+    }
+    if (e.journee) {
+      // affiché une seule fois (au premier jour visible), avec « jusqu'au … » s'il dure plusieurs jours
+      var fj = lireDate(e.fin); fj.setDate(fj.getDate() - 1);
+      var place = d < auj ? auj : d;
+      var suite = fj > d ? ' <span class="jusq">jusqu\'au ' + fj.getDate() + ' ' + MOIS[fj.getMonth()] + '</span>' : '';
+      (parJour[cleJour(place)] = parJour[cleJour(place)] || []).push({ h: '', e: e, tri: '', suite: suite });
+    } else {
+      var classe = '', suite2 = '';
+      if (cleJour(d) === cleJour(auj)) {
+        var min = Math.round((d - maintenant) / 60000);
+        if (f < maintenant) classe = ' passe';
+        else if (min <= 0) { classe = ' bientot'; suite2 = '<span class="dans">en cours</span>'; }
+        else if (min <= 180) {
+          classe = ' bientot';
+          suite2 = '<span class="dans">dans ' + (min < 60 ? min + ' min' : Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + deux(min % 60) : '')) + '</span>';
+        }
+      }
+      (parJour[cleJour(d)] = parJour[cleJour(d)] || []).push({ h: deux(d.getHours()) + 'h' + deux(d.getMinutes()), e: e, tri: e.debut, classe: classe, suite: suite2 });
+    }
+  }
+
+  // Encadré « À ne pas oublier »
+  var r = '';
+  if (rappels.length) {
+    r = '<div class="rappels"><h2>À ne pas oublier</h2>';
+    for (var x = 0; x < rappels.length; x++) r += '<div>• ' + echapper(rappels[x]) + '</div>';
+    r += '</div>';
+  }
+  $('rappels').innerHTML = r;
+
+  // Agenda
+  var html = '';
+  for (var k = 0; k < 14; k++) {
+    var jour = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + k);
+    var liste = parJour[cleJour(jour)];
+    if (k > 1 && !liste) continue; // on montre toujours aujourd'hui et demain
+    var titre = k === 0 ? 'Aujourd\'hui' : (k === 1 ? 'Demain' : JOURS[jour.getDay()]);
+    html += '<div class="jour"><h2>' + titre + ' <span>' + (k < 2 ? JOURS[jour.getDay()] + ' ' : '') +
+            jour.getDate() + ' ' + MOIS[jour.getMonth()] + '</span></h2>';
+    if (!liste) {
+      html += '<div class="vide">Rien de prévu</div>';
+    } else {
+      liste.sort(function (a, b) { return a.tri < b.tri ? -1 : (a.tri > b.tri ? 1 : 0); });
+      for (var j = 0; j < liste.length; j++) {
+        var it = liste[j];
+        html += '<div class="ev' + (it.classe || '') + '"><span class="h">' + (it.h || 'Journée') + '</span>' + titreAffiche(it.e.titre) + (it.suite || '') +
+                (it.e.lieu ? '<span class="l">📍 ' + echapper(it.e.lieu) + '</span>' : '') + '</div>';
+      }
+    }
+    html += '</div>';
+  }
+  $('agenda').innerHTML = html;
+  afficherMenu(menus, auj, demain, maintenant);
+  afficherEnfants(evs, auj, demain, maintenant);
+}
+
+// « Les enfants aujourd'hui » : heure de début et de fin des cours de Lola et Malo
+function horairesCours(evs, jour) {
+  var res = {};
+  for (var i = 0; i < evs.length; i++) {
+    var p = estCours(evs[i].titre);
+    if (!p || evs[i].journee || cleJour(lireDate(evs[i].debut)) !== cleJour(jour)) continue;
+    var d = lireDate(evs[i].debut), f = lireDate(evs[i].fin);
+    if (!res[p.nom]) res[p.nom] = { d: d, f: f, p: p };
+    if (d < res[p.nom].d) res[p.nom].d = d;
+    if (f > res[p.nom].f) res[p.nom].f = f;
+  }
+  return res;
+}
+function hm(d) { return d.getHours() + 'h' + deux(d.getMinutes()); }
+function afficherEnfants(evs, auj, demain, maintenant) {
+  var jour = auj, titre = 'Les enfants aujourd\'hui', h = horairesCours(evs, auj), fini = true, n;
+  for (n in h) { if (h[n].f > maintenant) fini = false; }
+  if (fini) { jour = demain; titre = 'Les enfants demain'; h = horairesCours(evs, demain); }
+  var html = '';
+  for (var i = 0; i < ENFANTS_COURS.length; i++) {
+    var x = h[ENFANTS_COURS[i]];
+    if (x) html += '<div>' + pastille(x.p) + hm(x.d) + ' – ' + hm(x.f) + '</div>';
+  }
+  $('enfants').innerHTML = html ? '<h3>' + titre + '</h3>' + html : '';
+}
+
+// Vue semaine : 7 jours, un événement par case, couleur de la personne
+var decalageSemaine = 0;
+function ouvrirSemaine(dec) {
+  decalageSemaine = dec;
+  var evs = (donnees && donnees.evenements) || [];
+  var auj = new Date(); auj.setHours(0, 0, 0, 0);
+  var tete = '', corps = '';
+  for (var k = 0; k < 7; k++) {
+    var jour = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + dec + k), cle = cleJour(jour), liste = [];
+    for (var i = 0; i < evs.length; i++) {
+      var e = evs[i], d = lireDate(e.debut), f = lireDate(e.fin);
+      var dedans = e.journee ? (d <= jour && f > jour) : cleJour(d) === cle;
+      if (!dedans) continue;
+      var titre = e.titre;
+      if (RE_ANNIV.test(titre)) titre = texteAnniv(titre, jour.getFullYear());
+      else if (RE_RAPPEL.test(titre)) titre = 'Rappel : ' + titre.replace(RE_RAPPEL, '');
+      liste.push({ tri: e.journee ? '' : e.debut, h: e.journee ? 'Journée' : hm(d) + (estCours(e.titre) ? ' – ' + hm(f) : ''), titre: titre });
+    }
+    liste.sort(function (a, b) { return a.tri < b.tri ? -1 : (a.tri > b.tri ? 1 : 0); });
+    var cases = '';
+    for (var j = 0; j < liste.length; j++) {
+      var p = personne(liste[j].titre);
+      cases += '<div class="case" style="border-left-color:' + (p ? p.couleur : '#9a8f86') + '"><b>' + liste[j].h + '</b>' +
+               (p ? '<span style="color:' + p.couleur + ';font-weight:700">' + p.nom + '</span> ' + echapper(p.reste) : echapper(liste[j].titre)) + '</div>';
+    }
+    tete += '<th' + (dec + k === 0 ? ' class="auj"' : '') + '>' + JOURS[jour.getDay()].substr(0, 3) + '. ' + jour.getDate() + '</th>';
+    corps += '<td>' + cases + '</td>';
+  }
+  $('semaineTitre').innerHTML = dec === 0 ? 'Les 7 prochains jours' : 'La semaine d\'après';
+  $('semaineNav').innerHTML = dec === 0 ? 'Suivante ›' : '‹ Revenir';
+  $('semaineGrille').innerHTML = '<table><tr>' + tete + '</tr><tr>' + corps + '</tr></table>';
+  $('semaine').style.display = 'block';
+}
+function basculerSemaine() { ouvrirSemaine(decalageSemaine === 0 ? 7 : 0); }
+function fermerSemaine() { $('semaine').style.display = 'none'; }
+
+// « Au menu » : les repas du jour (ou de demain s'il n'y a plus rien aujourd'hui)
+function afficherMenu(menus, auj, demain, maintenant) {
+  menus.sort(function (a, b) { return a.debut < b.debut ? -1 : 1; });
+  var choix = [], titre = 'Au menu aujourd\'hui';
+  for (var i = 0; i < menus.length; i++) {
+    var d = lireDate(menus[i].debut), f = lireDate(menus[i].fin);
+    if (cleJour(d) === cleJour(auj) && (menus[i].journee || f > maintenant)) choix.push(menus[i]);
+  }
+  if (!choix.length) {
+    titre = 'Au menu demain';
+    for (var j = 0; j < menus.length; j++) {
+      if (cleJour(lireDate(menus[j].debut)) === cleJour(demain)) choix.push(menus[j]);
+    }
+  }
+  platsAffiches = choix;
+  if (!choix.length) { $('menu').innerHTML = ''; return; }
+  var html = '<h3>' + titre + '</h3>';
+  for (var k = 0; k < choix.length; k++) {
+    var m = choix[k], dd = lireDate(m.debut);
+    var quand = m.journee ? '' : (dd.getHours() < 15 ? 'Midi' : 'Soir');
+    html += '<div class="plat" onclick="ouvrirRecette(' + k + ')">' + (quand ? '<span class="q">' + quand + '</span>' : '') +
+            echapper(m.titre.replace(RE_MENU, '')) +
+            (m.description ? ' <span class="voir">› recette</span>' : '') + '</div>';
+  }
+  $('menu').innerHTML = html;
+}
+
+function ouvrirRecette(k) {
+  var m = platsAffiches[k];
+  if (!m) return;
+  $('recetteTitre').innerHTML = echapper(m.titre.replace(RE_MENU, ''));
+  $('recetteTexte').innerHTML = m.description ? echapper(m.description) : 'Pas encore de recette pour ce plat. Demandez à Claude de l\'ajouter.';
+  $('recette').style.display = 'block';
+  $('recette').scrollTop = 0;
+}
+function fermerRecette() { $('recette').style.display = 'none'; }
+
+function afficherEtat() {
+  var el = $('etat');
+  if (!ADRESSE) { el.className = 'alerte'; el.innerHTML = 'Adresse du script manquante'; return; }
+  if (!donnees) { el.innerHTML = 'Chargement…'; return; }
+  var maj = lireDate(donnees.maj);
+  var retard = (new Date() - (derniereReussite || maj)) / 60000;
+  var texte = 'Mis à jour à ' + deux(maj.getHours()) + 'h' + deux(maj.getMinutes());
+  if (retard > RAFRAICHIR_MIN * 3) {
+    el.className = 'alerte';
+    el.innerHTML = 'Pas de connexion – ' + texte.toLowerCase();
+  } else {
+    el.className = '';
+    el.innerHTML = texte;
+  }
+}
+
+// Marchés financiers : valeur, variation du jour et sur 5 séances (environ une semaine)
+function nombre(x, dec) {
+  var t = x.toFixed(dec).split('.');
+  t[0] = t[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return t.join(',');
+}
+function variation(x, libelle) {
+  if (x === null || x === undefined || isNaN(x)) return '';
+  var cl = x >= 0 ? 'hausse' : 'baisse';
+  return '<span class="' + cl + '">' + libelle + ' <span class="fl">' + (x >= 0 ? '▲' : '▼') + '</span> ' + nombre(Math.abs(x), 1) + ' %</span>';
+}
+function afficherMarches() {
+  var m = donnees && donnees.marches, el = $('marches');
+  if (!m || !m.length) { el.style.display = 'none'; return; }
+  var dc = m[0].date ? lireDate(m[0].date) : null;
+  var html = '<div class="t">Marchés · clôture' + (dc ? ' du ' + JOURS[dc.getDay()].substr(0, 3) + '. ' + dc.getDate() + ' ' + MOIS[dc.getMonth()] : '') + ' · sur 1 jour et 5 jours</div>';
+  for (var i = 0; i < m.length; i++) {
+    var x = m[i];
+    html += '<div class="m"><div class="n">' + echapper(x.nom) + '</div>' +
+      (x.valeur === null || x.valeur === undefined ? '<div class="v">–</div>' :
+        '<div class="v">' + nombre(x.valeur, x.decimales || 0) + '</div>' +
+        '<div class="var">' + variation(x.jour, '1 j') + '<br>' + variation(x.semaine, '5 j') + '</div>') +
+      '</div>';
+  }
+  el.innerHTML = html;
+  el.style.display = 'block';
+}
+
+function toutAfficher() { afficherHeure(); afficherMeteo(); afficherAgenda(); afficherMarches(); afficherEtat(); }
+
+// Réception des nouvelles données (appel « JSONP », compatible vieux Safari)
+function recu(d) {
+  if (!d || !d.evenements) return;
+  donnees = d; derniereReussite = new Date();
+  sauver(d);
+  toutAfficher();
+  if ($('semaine').style.display === 'block') ouvrirSemaine(decalageSemaine);
+}
+
+function rafraichir() {
+  if (!ADRESSE || ADRESSE.indexOf('http') !== 0) return;
+  var s = document.createElement('script');
+  s.src = ADRESSE + '?data=1&callback=recu&t=' + new Date().getTime();
+  // Si le wifi coupe : on n'efface rien, on garde l'affichage actuel.
+  s.onerror = function () { if (s.parentNode) s.parentNode.removeChild(s); afficherEtat(); };
+  setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 60000);
+  document.body.appendChild(s);
+}
+
+// Démarrage : dernière copie gardée sur l'iPad, puis mise à jour dès que possible
+donnees = relire();
+toutAfficher();
+rafraichir();
+setInterval(function () { afficherHeure(); afficherEtat(); }, 20000);
+setInterval(afficherAgenda, 60000);             // compte à rebours, et « Demain » devient « Aujourd'hui » à minuit
+setInterval(rafraichir, RAFRAICHIR_MIN * 60000);
+
+// Mises à jour de la page (sans rien toucher sur l'iPad)
+// VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v7 – … »).
+var VERSION_PAGE = 'v7';
+var versionEnLigne = null;
+function prendreNouvelleVersion() {
+  try { window.applicationCache.swapCache(); } catch (e) {}
+  location.reload();
+}
+// Si le cache de l'iPad refuse de se mettre à jour : on charge la nouvelle page directement depuis internet
+function chargerDepuisInternet() {
+  if (!versionEnLigne || versionEnLigne === VERSION_PAGE) return;
+  if (location.search.indexOf('v=' + versionEnLigne) >= 0) return;
+  location.replace('cuisine.html?v=' + versionEnLigne + location.hash);
+}
+function verifierVersion() {
+  try {
+    if (window.applicationCache && window.applicationCache.status === 4) { prendreNouvelleVersion(); return; }
+    var x = new XMLHttpRequest();
+    x.open('GET', 'cuisine.appcache?t=' + new Date().getTime(), true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || x.status !== 200) return;
+      var m = /cuisine (v\d+) /.exec(x.responseText);
+      versionEnLigne = m ? m[1] : null;
+      if (versionEnLigne && versionEnLigne !== VERSION_PAGE) {
+        try {
+          if (!window.applicationCache || window.applicationCache.status === 0) chargerDepuisInternet();
+          else window.applicationCache.update();
+        } catch (e) { chargerDepuisInternet(); }
+      }
+    };
+    x.send();
+  } catch (e) {}
+}
+try {
+  window.applicationCache.addEventListener('updateready', prendreNouvelleVersion, false);
+  window.applicationCache.addEventListener('noupdate', chargerDepuisInternet, false);
+  window.applicationCache.addEventListener('error', chargerDepuisInternet, false);
+} catch (e) {}
+// Quand on revient sur l'écran (l'app était en arrière-plan) : nouvelles données + vérification de version
+function auRetour() { if (!document.hidden) { rafraichir(); verifierVersion(); } }
+try { document.addEventListener('visibilitychange', auRetour, false); } catch (e) {}
+try { window.addEventListener('pageshow', auRetour, false); } catch (e) {}
+setTimeout(verifierVersion, 5000);
+setInterval(verifierVersion, 15 * 60000);
+</script>
+</body>
+</html>
