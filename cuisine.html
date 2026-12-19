@@ -9,12 +9,13 @@
 <style>
   html, body { margin: 0; padding: 0; height: 100%; }
   body {
-    background: #f5efe4; color: #2b2420;
+    background: #fff6f1; color: #3a2622;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     -webkit-text-size-adjust: 100%; overflow: hidden;
   }
   .gauche { float: left; width: 38%; height: 100%; box-sizing: border-box; -webkit-box-sizing: border-box;
-            padding: 28px 24px; background: #2f3b36; color: #f5efe4; }
+            padding: 28px 24px; background: #ec6f55; color: #fff;
+            background: -webkit-linear-gradient(top, #f07d5f, #e4604f); background: linear-gradient(to bottom, #f07d5f, #e4604f); }
   .droite { margin-left: 38%; height: 100%; box-sizing: border-box; -webkit-box-sizing: border-box;
             padding: 22px 30px; overflow: hidden; }
   #heure { font-size: 96px; font-weight: 200; line-height: 1; letter-spacing: -2px; }
@@ -24,39 +25,39 @@
   #maintenant .ic { font-size: 56px; }
   #ville { font-size: 18px; opacity: .7; margin-bottom: 18px; }
   .prev { margin-top: 10px; font-size: 22px; }
-  .prev div { padding: 6px 0; border-top: 1px solid rgba(245,239,228,.15); }
+  .prev div { padding: 6px 0; border-top: 1px solid rgba(255,255,255,.3); }
   .prev .j { display: inline-block; width: 64px; text-transform: capitalize; opacity: .8; }
   .prev .ic { display: inline-block; width: 44px; }
   .prev .p { font-size: 17px; opacity: .7; }
   .jour { margin-bottom: 18px; }
-  .jour h2 { margin: 0 0 6px; font-size: 22px; font-weight: 700; color: #b5532f;
+  .jour h2 { margin: 0 0 6px; font-size: 22px; font-weight: 700; color: #e0573f;
              text-transform: uppercase; letter-spacing: 1px; }
-  .jour h2 span { color: #7a6e66; font-weight: 400; text-transform: none; letter-spacing: 0; }
-  .ev { font-size: 30px; line-height: 1.25; padding: 8px 0; border-bottom: 1px solid #e3d9c9; }
-  .ev .h { display: inline-block; min-width: 96px; margin-right: 12px; font-weight: 700; color: #2f3b36; }
-  .ev .l { display: block; font-size: 19px; color: #7a6e66; margin-left: 110px; }
-  .ev .jusq { font-size: 19px; color: #7a6e66; }
+  .jour h2 span { color: #8a6d66; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .ev { font-size: 30px; line-height: 1.25; padding: 8px 0; border-bottom: 1px solid #f6dcd2; }
+  .ev .h { display: inline-block; min-width: 96px; margin-right: 12px; font-weight: 700; color: #3a2622; }
+  .ev .l { display: block; font-size: 19px; color: #8a6d66; margin-left: 110px; }
+  .ev .jusq { font-size: 19px; color: #8a6d66; }
   .vide { font-size: 26px; color: #9a8f86; padding: 6px 0; }
   #etat { position: absolute; bottom: 10px; left: 24px; font-size: 14px; opacity: .55; }
-  #etat.alerte { opacity: 1; color: #ffb38a; }
+  #etat.alerte { opacity: 1; color: #fff3a8; font-weight: 700; }
   .gauche { position: relative; overflow: hidden; }
   .menu { margin-top: 26px; }
   .menu h3 { margin: 0 0 6px; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; opacity: .6; font-weight: 600; }
-  .plat { font-size: 26px; padding: 10px 12px; margin-bottom: 8px; background: rgba(245,239,228,.1);
+  .plat { font-size: 26px; padding: 10px 12px; margin-bottom: 8px; background: rgba(255,255,255,.2);
           border-radius: 8px; cursor: pointer; }
   .plat .q { display: block; font-size: 14px; opacity: .6; text-transform: uppercase; letter-spacing: 1px; }
   .plat .voir { font-size: 15px; opacity: .6; }
   .rappels { background: #ffe9a8; border-radius: 10px; padding: 10px 16px; margin: 0 120px 18px 0; }
   .rappels h2 { margin: 0 0 4px; font-size: 18px; color: #8a5a00; text-transform: uppercase; letter-spacing: 1px; }
   .rappels div { font-size: 28px; padding: 3px 0; color: #3b2e10; }
-  .ev.bientot .h { color: #b5532f; }
-  .ev .dans { font-size: 19px; color: #fff; background: #b5532f; border-radius: 6px; padding: 1px 8px; margin-left: 8px; white-space: nowrap; }
+  .ev.bientot .h { color: #e0573f; }
+  .ev .dans { font-size: 19px; color: #fff; background: #e0573f; border-radius: 6px; padding: 1px 8px; margin-left: 8px; white-space: nowrap; }
   .ev.passe { opacity: .4; }
   #recette { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fffaf2;
              color: #2b2420; padding: 30px 40px; overflow-y: scroll; -webkit-overflow-scrolling: touch; z-index: 10; }
-  #recette h1 { margin: 0 120px 16px 0; font-size: 40px; color: #b5532f; }
+  #recette h1 { margin: 0 120px 16px 0; font-size: 40px; color: #e0573f; }
   #recette .texte { font-size: 28px; line-height: 1.45; white-space: pre-wrap; }
-  #fermer { position: fixed; top: 20px; right: 24px; font-size: 24px; padding: 12px 22px; background: #2f3b36;
+  #fermer { position: fixed; top: 20px; right: 24px; font-size: 24px; padding: 12px 22px; background: #ec6f55;
             color: #fff; border-radius: 10px; cursor: pointer; z-index: 11; }
   .qui { display: inline-block; font-size: 18px; font-weight: 700; color: #fff; border-radius: 6px; padding: 1px 8px;
          margin-right: 8px; vertical-align: 4px; }
@@ -64,32 +65,32 @@
   .enfants h3 { margin: 0 0 6px; font-size: 16px; text-transform: uppercase; letter-spacing: 1px; opacity: .6; font-weight: 600; }
   .enfants div { font-size: 24px; padding: 4px 0; }
   .enfants .qui { vertical-align: 2px; }
-  #btnSemaine { position: absolute; top: 14px; right: 18px; font-size: 18px; padding: 8px 14px; background: #2f3b36;
+  #btnSemaine { position: absolute; top: 14px; right: 18px; font-size: 18px; padding: 8px 14px; background: #ec6f55;
                 color: #fff; border-radius: 8px; cursor: pointer; z-index: 5; }
   .droite { position: relative; }
-  #semaine { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #f5efe4; z-index: 10;
+  #semaine { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fff6f1; z-index: 10;
              padding: 16px 14px; overflow-y: scroll; -webkit-overflow-scrolling: touch; }
-  #semaine h1 { margin: 0 0 10px 6px; font-size: 28px; color: #b5532f; }
+  #semaine h1 { margin: 0 0 10px 6px; font-size: 28px; color: #e0573f; }
   #semaine table { width: 100%; table-layout: fixed; border-collapse: collapse; }
-  #semaine th { font-size: 17px; text-align: left; padding: 6px; color: #7a6e66; border-bottom: 2px solid #e3d9c9; text-transform: capitalize; }
-  #semaine th.auj { color: #b5532f; }
-  #semaine td { vertical-align: top; padding: 6px 4px; border-right: 1px solid #e3d9c9; }
+  #semaine th { font-size: 17px; text-align: left; padding: 6px; color: #8a6d66; border-bottom: 2px solid #f6dcd2; text-transform: capitalize; }
+  #semaine th.auj { color: #e0573f; }
+  #semaine td { vertical-align: top; padding: 6px 4px; border-right: 1px solid #f6dcd2; }
   #semaine .case { font-size: 15px; line-height: 1.25; padding: 5px 6px; margin-bottom: 6px; background: #fff; border-radius: 6px;
                    border-left: 5px solid #9a8f86; word-wrap: break-word; }
-  #semaine .case b { display: block; font-size: 13px; color: #7a6e66; }
-  #semaineNav { position: fixed; top: 16px; right: 150px; font-size: 20px; padding: 10px 18px; background: #e3d9c9;
+  #semaine .case b { display: block; font-size: 13px; color: #8a6d66; }
+  #semaineNav { position: fixed; top: 16px; right: 150px; font-size: 20px; padding: 10px 18px; background: #f6dcd2;
                 border-radius: 10px; cursor: pointer; z-index: 11; }
-  #fermerSemaine { position: fixed; top: 16px; right: 20px; font-size: 20px; padding: 10px 18px; background: #2f3b36;
+  #fermerSemaine { position: fixed; top: 16px; right: 20px; font-size: 20px; padding: 10px 18px; background: #ec6f55;
                    color: #fff; border-radius: 10px; cursor: pointer; z-index: 11; }
   /* Marchés financiers : bandeau en bas de la colonne de droite */
-  #marches { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 30px 10px; background: #efe6d6;
-             border-top: 1px solid #e3d9c9; }
-  #marches .t { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #7a6e66; margin-bottom: 2px; }
+  #marches { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 30px 10px; background: #ffe9e1;
+             border-top: 1px solid #f6dcd2; }
+  #marches .t { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #8a6d66; margin-bottom: 2px; }
   #marches .m { float: left; width: 20%; }
-  #marches .n { font-size: 16px; color: #7a6e66; }
-  #marches .v { font-size: 25px; font-weight: 600; color: #2f3b36; }
+  #marches .n { font-size: 16px; color: #8a6d66; }
+  #marches .v { font-size: 25px; font-weight: 600; color: #3a2622; }
   #marches .var { font-size: 17px; }
-  #marches .hausse { color: #2f7f86; } #marches .baisse { color: #c0623d; }
+  #marches .hausse { color: #2f7f86; } #marches .baisse { color: #e0573f; }
   #marches .fl { font-size: 13px; }
   #marches:after { content: ""; display: block; clear: both; }
   body.nuit #marches { background: #161616; border-color: #222; } body.nuit #marches .v { color: #999; }
@@ -474,8 +475,8 @@ setInterval(afficherAgenda, 60000);             // compte à rebours, et « Dema
 setInterval(rafraichir, RAFRAICHIR_MIN * 60000);
 
 // Mises à jour de la page (sans rien toucher sur l'iPad)
-// VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v7 – … »).
-var VERSION_PAGE = 'v7';
+// VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v8 – … »).
+var VERSION_PAGE = 'v8';
 var versionEnLigne = null;
 function prendreNouvelleVersion() {
   try { window.applicationCache.swapCache(); } catch (e) {}
