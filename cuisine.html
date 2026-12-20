@@ -53,6 +53,8 @@
   .ev.bientot .h { color: #e0573f; }
   .ev .dans { font-size: 19px; color: #fff; background: #e0573f; border-radius: 6px; padding: 1px 8px; margin-left: 8px; white-space: nowrap; }
   .ev.passe { opacity: .4; }
+  .ev.clic { cursor: pointer; }
+  .ev .voir { font-size: 19px; color: #e0573f; white-space: nowrap; }
   #recette { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fffaf2;
              color: #2b2420; padding: 30px 40px; overflow-y: scroll; -webkit-overflow-scrolling: touch; z-index: 10; }
   #recette h1 { margin: 0 120px 16px 0; font-size: 40px; color: #e0573f; }
@@ -226,6 +228,7 @@ function texteAnniv(titre, annee) {
 function estCours(titre) { var p = personne(titre); return p && RE_COURS.test(p.reste) ? p : null; }
 var platsAffiches = [];
 
+var detailsAffiches = [];
 function afficherAgenda() {
   var evs = (donnees && donnees.evenements) || [];
   var parJour = {}, rappels = [], menus = [];
@@ -278,6 +281,7 @@ function afficherAgenda() {
 
   // Agenda
   var html = '';
+  detailsAffiches = [];
   for (var k = 0; k < 14; k++) {
     var jour = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + k);
     var liste = parJour[cleJour(jour)];
@@ -291,7 +295,10 @@ function afficherAgenda() {
       liste.sort(function (a, b) { return a.tri < b.tri ? -1 : (a.tri > b.tri ? 1 : 0); });
       for (var j = 0; j < liste.length; j++) {
         var it = liste[j];
-        html += '<div class="ev' + (it.classe || '') + '"><span class="h">' + (it.h || 'Journée') + '</span>' + titreAffiche(it.e.titre) + (it.suite || '') +
+        // Événement avec une description (ex. liste de courses) : on le touche pour la lire en grand
+        var det = it.e.description ? detailsAffiches.push(it.e) - 1 : -1;
+        html += '<div class="ev' + (it.classe || '') + (det >= 0 ? ' clic" onclick="ouvrirDetail(' + det + ')' : '') + '"><span class="h">' + (it.h || 'Journée') + '</span>' + titreAffiche(it.e.titre) + (it.suite || '') +
+                (det >= 0 ? ' <span class="voir">› voir</span>' : '') +
                 (it.e.lieu ? '<span class="l">📍 ' + echapper(it.e.lieu) + '</span>' : '') + '</div>';
       }
     }
@@ -399,6 +406,14 @@ function ouvrirRecette(k) {
   $('recette').style.display = 'block';
   $('recette').scrollTop = 0;
 }
+function ouvrirDetail(n) {
+  var e = detailsAffiches[n];
+  if (!e) return;
+  $('recetteTitre').innerHTML = echapper(e.titre);
+  $('recetteTexte').innerHTML = echapper(e.description || '');
+  $('recette').style.display = 'block';
+  $('recette').scrollTop = 0;
+}
 function fermerRecette() { $('recette').style.display = 'none'; }
 
 function afficherEtat() {
@@ -475,8 +490,8 @@ setInterval(afficherAgenda, 60000);             // compte à rebours, et « Dema
 setInterval(rafraichir, RAFRAICHIR_MIN * 60000);
 
 // Mises à jour de la page (sans rien toucher sur l'iPad)
-// VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v9 – … »).
-var VERSION_PAGE = 'v9';
+// VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v10 – … »).
+var VERSION_PAGE = 'v10';
 var versionEnLigne = null;
 function prendreNouvelleVersion() {
   try { window.applicationCache.swapCache(); } catch (e) {}
