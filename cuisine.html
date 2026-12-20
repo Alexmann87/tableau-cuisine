@@ -38,7 +38,7 @@
   .ev .l { display: block; font-size: 19px; color: #8a6d66; margin-left: 110px; }
   .ev .jusq { font-size: 19px; color: #8a6d66; }
   .vide { font-size: 26px; color: #9a8f86; padding: 6px 0; }
-  #etat { position: absolute; bottom: 10px; left: 24px; font-size: 14px; opacity: .55; }
+  #etat { margin-top: 14px; font-size: 14px; opacity: .55; }
   #etat.alerte { opacity: 1; color: #fff3a8; font-weight: 700; }
   .gauche { position: relative; overflow: hidden; }
   .menu { margin-top: 26px; }
@@ -54,6 +54,14 @@
   .ev .dans { font-size: 19px; color: #fff; background: #e0573f; border-radius: 6px; padding: 1px 8px; margin-left: 8px; white-space: nowrap; }
   .ev.passe { opacity: .4; }
   .ev.clic { cursor: pointer; }
+  /* Encadré « Liste de courses » */
+  .courses { background: #fff; border: 1px solid #f6dcd2; border-left: 6px solid #f08369; border-radius: 10px;
+             padding: 10px 16px; margin: 0 120px 18px 0; cursor: pointer; }
+  .courses h2 { margin: 0 0 4px; font-size: 18px; color: #e0573f; text-transform: uppercase; letter-spacing: 1px; }
+  .courses h2 span { color: #8a6d66; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .courses .apercu { font-size: 22px; line-height: 1.3; color: #3a2622; }
+  .courses .voir { font-size: 20px; color: #e0573f; white-space: nowrap; }
+  body.nuit .courses { background: #161616; border-color: #222; } body.nuit .courses .apercu { color: #888; }
   .ev .voir { font-size: 19px; color: #e0573f; white-space: nowrap; }
   #recette { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fffaf2;
              color: #2b2420; padding: 30px 40px; overflow-y: scroll; -webkit-overflow-scrolling: touch; z-index: 10; }
@@ -116,7 +124,7 @@
   <div class="menu" id="menu"></div>
   <div id="etat" onclick="forcerMiseAJour()"></div>
 </div>
-<div class="droite"><div id="btnSemaine" onclick="ouvrirSemaine(0)">Semaine ›</div><div id="rappels"></div><div id="agenda"></div><div id="marches"></div></div>
+<div class="droite"><div id="btnSemaine" onclick="ouvrirSemaine(0)">Semaine ›</div><div id="rappels"></div><div id="courses"></div><div id="agenda"></div><div id="marches"></div></div>
 <div id="semaine"><div id="semaineNav" onclick="basculerSemaine()"></div><div id="fermerSemaine" onclick="fermerSemaine()">Fermer ×</div><h1 id="semaineTitre"></h1><div id="semaineGrille"></div></div>
 <div id="recette"><div id="fermer" onclick="fermerRecette()">Fermer ×</div><h1 id="recetteTitre"></h1><div class="texte" id="recetteTexte"></div></div>
 
@@ -204,6 +212,7 @@ function afficherMeteo() {
   $('prev').innerHTML = html;
 }
 
+var RE_COURSES = /^\s*liste de courses/i;
 var RE_RAPPEL = /^\s*rappel\s*:?\s*/i, RE_MENU = /^\s*menu\s*:?\s*/i, RE_ANNIV = /^\s*anniversaire\s*:?\s*/i;
 var RE_COURS = /^(cours|école|ecole|collège|college|lycée|lycee)\b/i;
 // Membres du foyer : un événement « Prénom : … » prend la couleur de la personne
@@ -231,7 +240,7 @@ var platsAffiches = [];
 var detailsAffiches = [];
 function afficherAgenda() {
   var evs = (donnees && donnees.evenements) || [];
-  var parJour = {}, rappels = [], menus = [];
+  var parJour = {}, rappels = [], menus = [], courses = [];
   var maintenant = new Date();
   var auj = new Date(); auj.setHours(0, 0, 0, 0);
   var demain = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + 1);
@@ -243,6 +252,7 @@ function afficherAgenda() {
       continue;
     }
     if (RE_MENU.test(e.titre)) { menus.push(e); continue; }
+    if (RE_COURSES.test(e.titre)) { courses.push(e); continue; } // liste de courses : encadré à part
     if (estCours(e.titre)) continue; // horaires de cours : affichés dans « Les enfants » et la vue semaine
     if (RE_ANNIV.test(e.titre)) {
       if (cleJour(d) === cleJour(auj)) { rappels.push(texteAnniv(e.titre, d.getFullYear()) + ' !'); continue; }
@@ -278,6 +288,7 @@ function afficherAgenda() {
     r += '</div>';
   }
   $('rappels').innerHTML = r;
+  afficherCourses(courses, auj, demain);
 
   // Agenda
   var html = '';
@@ -406,6 +417,36 @@ function ouvrirRecette(k) {
   $('recette').style.display = 'block';
   $('recette').scrollTop = 0;
 }
+// Liste de courses : celle qui couvre aujourd'hui (sinon la prochaine, dans les 3 jours), dans un encadré à part
+var listeCourses = null;
+function afficherCourses(liste, auj, demain) {
+  var choix = null, limite = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + 3);
+  for (var i = 0; i < liste.length; i++) {
+    var d = lireDate(liste[i].debut), f = lireDate(liste[i].fin);
+    var enCours = d < demain && f > auj;
+    if (!enCours && (d >= limite || f <= auj)) continue;
+    if (!choix || (enCours && !choix.enCours) || (enCours === choix.enCours && (enCours ? d > choix.d : d < choix.d))) choix = { e: liste[i], d: d, enCours: enCours };
+  }
+  listeCourses = choix ? choix.e : null;
+  if (!choix) { $('courses').innerHTML = ''; return; }
+  var lignes = String(choix.e.description || '').split('\n'), articles = [];
+  for (var j = 0; j < lignes.length; j++) {
+    var m = /^\s*[-•*]\s*(.+)$/.exec(lignes[j]);
+    if (m) articles.push(m[1]);
+  }
+  var sousTitre = echapper(choix.e.titre.replace(RE_COURSES, '').replace(/^[\s:–-]+/, ''));
+  var apercu = articles.length ? echapper(articles.slice(0, 3).join(' · ')) + (articles.length > 3 ? '…' : '') : '';
+  $('courses').innerHTML = '<div class="courses" onclick="ouvrirCourses()"><h2>Liste de courses ' + (sousTitre ? '<span>' + sousTitre + '</span>' : '') + '</h2>' +
+    '<div class="apercu">' + apercu + ' <span class="voir">› voir' + (articles.length ? ' les ' + articles.length + ' articles' : '') + '</span></div></div>';
+}
+function ouvrirCourses() {
+  var e = listeCourses;
+  if (!e) return;
+  $('recetteTitre').innerHTML = echapper(e.titre);
+  $('recetteTexte').innerHTML = echapper(e.description || 'La liste est vide.');
+  $('recette').style.display = 'block';
+  $('recette').scrollTop = 0;
+}
 function ouvrirDetail(n) {
   var e = detailsAffiches[n];
   if (!e) return;
@@ -491,7 +532,7 @@ setInterval(rafraichir, RAFRAICHIR_MIN * 60000);
 
 // Mises à jour de la page (sans rien toucher sur l'iPad)
 // VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v10 – … »).
-var VERSION_PAGE = 'v11';
+var VERSION_PAGE = 'v12';
 var versionEnLigne = null;
 function prendreNouvelleVersion() {
   try { window.applicationCache.swapCache(); } catch (e) {}
