@@ -114,7 +114,7 @@
   </div>
   <div class="enfants" id="enfants"></div>
   <div class="menu" id="menu"></div>
-  <div id="etat"></div>
+  <div id="etat" onclick="forcerMiseAJour()"></div>
 </div>
 <div class="droite"><div id="btnSemaine" onclick="ouvrirSemaine(0)">Semaine ›</div><div id="rappels"></div><div id="agenda"></div><div id="marches"></div></div>
 <div id="semaine"><div id="semaineNav" onclick="basculerSemaine()"></div><div id="fermerSemaine" onclick="fermerSemaine()">Fermer ×</div><h1 id="semaineTitre"></h1><div id="semaineGrille"></div></div>
@@ -425,10 +425,10 @@ function afficherEtat() {
   var texte = 'Mis à jour à ' + deux(maj.getHours()) + 'h' + deux(maj.getMinutes());
   if (retard > RAFRAICHIR_MIN * 3) {
     el.className = 'alerte';
-    el.innerHTML = 'Pas de connexion – ' + texte.toLowerCase();
+    el.innerHTML = 'Pas de connexion – ' + texte.toLowerCase() + ' · ' + VERSION_PAGE;
   } else {
     el.className = '';
-    el.innerHTML = texte;
+    el.innerHTML = texte + ' · ' + VERSION_PAGE;
   }
 }
 
@@ -491,7 +491,7 @@ setInterval(rafraichir, RAFRAICHIR_MIN * 60000);
 
 // Mises à jour de la page (sans rien toucher sur l'iPad)
 // VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v10 – … »).
-var VERSION_PAGE = 'v10';
+var VERSION_PAGE = 'v11';
 var versionEnLigne = null;
 function prendreNouvelleVersion() {
   try { window.applicationCache.swapCache(); } catch (e) {}
@@ -503,6 +503,11 @@ function chargerDepuisInternet() {
   if (location.search.indexOf('v=' + versionEnLigne) >= 0) return;
   location.replace('cuisine.html?v=' + versionEnLigne + location.hash);
 }
+// Toucher « Mis à jour à … » recharge la page depuis internet (secours manuel)
+function forcerMiseAJour() {
+  location.replace('cuisine.html?v=' + new Date().getTime() + location.hash);
+}
+var secoursVersion = null;
 function verifierVersion() {
   try {
     if (window.applicationCache && window.applicationCache.status === 4) { prendreNouvelleVersion(); return; }
@@ -517,6 +522,8 @@ function verifierVersion() {
           if (!window.applicationCache || window.applicationCache.status === 0) chargerDepuisInternet();
           else window.applicationCache.update();
         } catch (e) { chargerDepuisInternet(); }
+        // Si le cache ne répond pas du tout, on passe par internet au bout de 2 minutes
+        if (!secoursVersion) secoursVersion = setTimeout(function () { secoursVersion = null; chargerDepuisInternet(); }, 120000);
       }
     };
     x.send();
@@ -526,6 +533,7 @@ try {
   window.applicationCache.addEventListener('updateready', prendreNouvelleVersion, false);
   window.applicationCache.addEventListener('noupdate', chargerDepuisInternet, false);
   window.applicationCache.addEventListener('error', chargerDepuisInternet, false);
+  window.applicationCache.addEventListener('obsolete', chargerDepuisInternet, false);
 } catch (e) {}
 // Quand on revient sur l'écran (l'app était en arrière-plan) : nouvelles données + vérification de version
 function auRetour() { if (!document.hidden) { rafraichir(); verifierVersion(); } }
