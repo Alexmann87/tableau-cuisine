@@ -75,6 +75,30 @@
              color: #2b2420; padding: 30px 40px; overflow-y: scroll; -webkit-overflow-scrolling: touch; z-index: 10; }
   #recette h1 { margin: 0 120px 16px 0; font-size: 40px; color: #e0573f; }
   #recette .texte { font-size: 28px; line-height: 1.45; white-space: pre-wrap; }
+  /* Minuteur */
+  #minuteurZone { margin-top: 14px; }
+  #minuteurZone .btn { display: inline-block; font-size: 20px; padding: 8px 16px; border-radius: 10px; cursor: pointer;
+                       background: rgba(255,255,255,.25); }
+  #minuteurZone .btn.marche { font-size: 34px; font-weight: 600; background: #fff; color: #e0573f; text-shadow: none; }
+  #minuteurZone .btn.pause { font-size: 34px; font-weight: 600; background: rgba(255,255,255,.6); color: #8a6d66; text-shadow: none; }
+  #minuteur { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fff6f1; z-index: 20;
+              text-align: center; padding: 20px 30px; }
+  #minuteur h1 { margin: 6px 0 0; font-size: 30px; color: #e0573f; }
+  #mAffiche { font-size: 150px; font-weight: 200; line-height: 1.1; color: #3a2622; margin: 6px 0 10px; letter-spacing: -2px; }
+  #minuteur .rangee { margin: 10px 0; }
+  #minuteur .b { display: inline-block; font-size: 26px; padding: 14px 0; width: 104px; margin: 6px; border-radius: 12px;
+                 background: #f6dcd2; color: #3a2622; cursor: pointer; }
+  #minuteur .b.grand { width: 230px; font-size: 32px; font-weight: 600; background: #f08369; color: #fff; }
+  #minuteur .b.gris { width: 230px; font-size: 26px; background: #e9dfdb; }
+  #mFermer { position: fixed; top: 20px; right: 24px; font-size: 24px; padding: 12px 22px; background: #f08369;
+             color: #fff; border-radius: 10px; cursor: pointer; z-index: 21; }
+  #alarme { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 30; text-align: center;
+            background: #e0573f; color: #fff; padding-top: 170px; cursor: pointer; }
+  #alarme.clair { background: #f8a088; }
+  #alarme .t { font-size: 90px; font-weight: 700; }
+  #alarme .s { font-size: 30px; margin-top: 20px; }
+  #alarme .b { display: inline-block; margin-top: 50px; font-size: 40px; font-weight: 700; padding: 22px 60px; border-radius: 16px;
+               background: #fff; color: #e0573f; }
   #fermer { position: fixed; top: 20px; right: 24px; font-size: 24px; padding: 12px 22px; background: #f08369;
             color: #fff; border-radius: 10px; cursor: pointer; z-index: 11; }
   .qui { display: inline-block; font-size: 18px; font-weight: 700; color: #fff; border-radius: 6px; padding: 1px 8px;
@@ -123,6 +147,7 @@
 <div class="gauche">
   <div id="heure">--:--</div>
   <div id="date"></div>
+  <div id="minuteurZone"></div>
   <div class="meteo">
     <div id="maintenant"></div>
     <div id="ville"></div>
@@ -134,7 +159,7 @@
 </div>
 <div class="droite"><div id="btnSemaine" onclick="ouvrirSemaine(0)">Semaine ›</div><div id="rappels"></div><div id="courses"></div><div id="agenda"></div><div id="marches"></div></div>
 <div id="semaine"><div id="semaineNav" onclick="basculerSemaine()"></div><div id="fermerSemaine" onclick="fermerSemaine()">Fermer ×</div><h1 id="semaineTitre"></h1><div id="semaineGrille"></div></div>
-<div id="recette"><div id="fermer" onclick="fermerRecette()">Fermer ×</div><h1 id="recetteTitre"></h1><div class="texte" id="recetteTexte"></div></div>
+<div id="minuteur"><div id="mFermer" onclick="fermerMinuteur()">Fermer ×</div><h1>Minuteur</h1><div id="mAffiche">00:00</div><div class="rangee"><span class="b" onclick="mAjouter(60)">1 min</span><span class="b" onclick="mAjouter(120)">2 min</span><span class="b" onclick="mAjouter(180)">3 min</span><span class="b" onclick="mAjouter(300)">5 min</span><span class="b" onclick="mAjouter(600)">10 min</span></div><div class="rangee"><span class="b" onclick="mAjouter(900)">15 min</span><span class="b" onclick="mAjouter(1200)">20 min</span><span class="b" onclick="mAjouter(1800)">30 min</span><span class="b" onclick="mAjouter(2700)">45 min</span><span class="b" onclick="mAjouter(3600)">1 h</span></div><div class="rangee"><span class="b" onclick="mAjouter(-60)">− 1 min</span><span class="b" onclick="mAjouter(-10)">− 10 s</span><span class="b" onclick="mAjouter(10)">+ 10 s</span><span class="b" onclick="mAjouter(30)">+ 30 s</span></div><div class="rangee" id="mActions"></div></div><div id="alarme" onclick="arreterAlarme()"><div class="t">C'est prêt !</div><div class="s" id="alarmeTexte"></div><div class="b">Arrêter</div></div><div id="recette"><div id="fermer" onclick="fermerRecette()">Fermer ×</div><h1 id="recetteTitre"></h1><div class="texte" id="recetteTexte"></div></div>
 
 <script>
 // Tableau de la cuisine – version 3 (hébergée, fonctionne hors connexion).
@@ -493,7 +518,7 @@ function afficherCourses(courses, menus, auj) {
   var html = '<div class="courses"><div class="ligne" onclick="ouvrirCourses(0)"><h2>Liste de courses <span>' + texteSemaine(cur.lundi) + '</span></h2>';
   if (arts.length) {
     html += '<div class="apercu">' + echapper(arts.slice(0, 3).join(' · ')) + (arts.length > 3 ? '…' : '') +
-            ' <span class="voir">› voir les ' + arts.length + ' articles' + (cur.repas.length ? ' · ' + cur.repas.length + ' repas' : '') + '</span></div>';
+            ' <span class="voir">› voir ' + (arts.length > 1 ? 'les ' + arts.length + ' articles' : 'l\'article') + (cur.repas.length ? ' · ' + cur.repas.length + ' repas' : '') + '</span></div>';
   } else {
     html += '<div class="apercu rien">Pas encore de repas prévus cette semaine <span class="voir">› voir</span></div>';
   }
@@ -614,8 +639,128 @@ setInterval(afficherAgenda, 60000);             // compte à rebours, et « Dema
 setInterval(rafraichir, RAFRAICHIR_MIN * 60000);
 
 // Mises à jour de la page (sans rien toucher sur l'iPad)
+// ---- Minuteur de cuisine ----
+// Il compte avec l'heure de fin (il reste juste même si l'iPad ralentit), et il est gardé dans l'iPad
+// (localStorage) : il continue après un rechargement de la page.
+var MIN = { etat: 'arret', duree: 0, fin: 0, reste: 0 }; // etat : arret, marche, pause, sonne
+try { var mSauve = JSON.parse(localStorage.getItem('tableauMinuteur') || 'null'); if (mSauve && mSauve.etat) MIN = mSauve; } catch (e) {}
+if (MIN.etat === 'sonne') MIN.etat = 'arret';
+function mSauver() { try { localStorage.setItem('tableauMinuteur', JSON.stringify(MIN)); } catch (e) {} }
+function mReste() {
+  if (MIN.etat === 'marche') return Math.max(0, Math.ceil((MIN.fin - new Date().getTime()) / 1000));
+  if (MIN.etat === 'pause') return Math.ceil(MIN.reste / 1000);
+  return MIN.duree;
+}
+function mTexte(s) {
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return (h ? h + ':' + deux(m) : deux(m)) + ':' + deux(x);
+}
+function ouvrirMinuteur() { $('minuteur').style.display = 'block'; mAfficher(); }
+function fermerMinuteur() { $('minuteur').style.display = 'none'; mAfficher(); }
+function mAjouter(s) {
+  if (MIN.etat === 'marche') { MIN.fin = Math.max(new Date().getTime() + 1000, MIN.fin + s * 1000); }
+  else if (MIN.etat === 'pause') { MIN.reste = Math.max(1000, MIN.reste + s * 1000); }
+  else { MIN.duree = Math.max(0, Math.min(6 * 3600, MIN.duree + s)); }
+  mSauver(); mAfficher();
+}
+function mDemarrer() {
+  debloquerSon();
+  if (MIN.etat === 'pause') { MIN.fin = new Date().getTime() + MIN.reste; MIN.etat = 'marche'; }
+  else if (MIN.etat === 'arret' && MIN.duree > 0) { MIN.fin = new Date().getTime() + MIN.duree * 1000; MIN.etat = 'marche'; }
+  mSauver(); mAfficher();
+  if (MIN.etat === 'marche') fermerMinuteur();
+}
+function mPause() {
+  if (MIN.etat !== 'marche') return;
+  MIN.reste = Math.max(0, MIN.fin - new Date().getTime()); MIN.etat = 'pause'; mSauver(); mAfficher();
+}
+function mZero() { MIN = { etat: 'arret', duree: 0, fin: 0, reste: 0 }; mSauver(); mAfficher(); }
+function mAfficher() {
+  var s = mReste();
+  $('mAffiche').innerHTML = mTexte(s);
+  var a = '';
+  if (MIN.etat === 'marche') a = '<span class="b grand" onclick="mPause()">Pause</span><span class="b gris" onclick="mZero()">Annuler</span>';
+  else if (MIN.etat === 'pause') a = '<span class="b grand" onclick="mDemarrer()">Reprendre</span><span class="b gris" onclick="mZero()">Annuler</span>';
+  else a = '<span class="b grand" onclick="mDemarrer()">Démarrer</span><span class="b gris" onclick="mZero()">Remettre à zéro</span>';
+  $('mActions').innerHTML = a;
+  var z = '';
+  if (MIN.etat === 'marche') z = '<span class="btn marche" onclick="ouvrirMinuteur()">' + mTexte(s) + '</span>';
+  else if (MIN.etat === 'pause') z = '<span class="btn pause" onclick="ouvrirMinuteur()">' + mTexte(s) + ' (pause)</span>';
+  else z = '<span class="btn" onclick="ouvrirMinuteur()">Minuteur ›</span>';
+  $('minuteurZone').innerHTML = z;
+}
+function mTic() {
+  if (MIN.etat === 'marche' && mReste() <= 0) {
+    var duree = MIN.duree;
+    MIN = { etat: 'sonne', duree: 0, fin: 0, reste: 0 }; mSauver();
+    lancerAlarme(duree);
+  }
+  if (MIN.etat === 'marche' || MIN.etat === 'pause') mAfficher();
+}
+// Son : un bip préparé au moment où l'on touche « Démarrer » (le vieux Safari n'accepte le son qu'après un toucher)
+var sonAlarme = null, ctxSon = null, alarmeMinuterie = null, alarmeDebut = 0;
+function wavBips() {
+  var taux = 8000, n = Math.round(taux * 1.2), octets = '', i;
+  function mot32(v) { return String.fromCharCode(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255); }
+  function mot16(v) { return String.fromCharCode(v & 255, (v >> 8) & 255); }
+  for (i = 0; i < n; i++) {
+    var t = i / taux, bip = (t < 0.18) || (t >= 0.3 && t < 0.48) || (t >= 0.6 && t < 0.78);
+    octets += String.fromCharCode(bip ? Math.round(128 + 110 * Math.sin(2 * Math.PI * 1000 * t)) : 128);
+  }
+  var entete = 'RIFF' + mot32(36 + n) + 'WAVEfmt ' + mot32(16) + mot16(1) + mot16(1) + mot32(taux) + mot32(taux) + mot16(1) + mot16(8) + 'data' + mot32(n);
+  return 'data:audio/wav;base64,' + btoa(entete + octets);
+}
+function debloquerSon() {
+  try {
+    if (!sonAlarme) { sonAlarme = new Audio(wavBips()); sonAlarme.loop = true; }
+    sonAlarme.volume = 0; sonAlarme.play();
+    setTimeout(function () { try { sonAlarme.pause(); sonAlarme.currentTime = 0; sonAlarme.volume = 1; } catch (e) {} }, 300);
+  } catch (e) {}
+  try {
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (C && !ctxSon) ctxSon = new C();
+    if (ctxSon) { var b = ctxSon.createBuffer(1, 1, 22050), s = ctxSon.createBufferSource(); s.buffer = b; s.connect(ctxSon.destination); (s.start || s.noteOn).call(s, 0); }
+  } catch (e) {}
+}
+function bipWebAudio() {
+  try {
+    if (!ctxSon) return;
+    for (var k = 0; k < 3; k++) {
+      var o = ctxSon.createOscillator(), g = (ctxSon.createGain || ctxSon.createGainNode).call(ctxSon), t = ctxSon.currentTime + k * 0.3;
+      o.frequency.value = 1000; g.gain.value = 0.7; o.connect(g); g.connect(ctxSon.destination);
+      (o.start || o.noteOn).call(o, t); (o.stop || o.noteOff).call(o, t + 0.18);
+    }
+  } catch (e) {}
+}
+function lancerAlarme(duree) {
+  $('alarmeTexte').innerHTML = duree ? 'Minuteur de ' + mTexte(duree) + ' terminé' : 'Minuteur terminé';
+  $('alarme').style.display = 'block';
+  $('minuteur').style.display = 'none';
+  mAfficher();
+  var joue = false;
+  try { if (sonAlarme) { sonAlarme.currentTime = 0; sonAlarme.volume = 1; sonAlarme.play(); joue = true; } } catch (e) {}
+  alarmeDebut = new Date().getTime();
+  var clair = false;
+  clearInterval(alarmeMinuterie);
+  alarmeMinuterie = setInterval(function () {
+    clair = !clair; $('alarme').className = clair ? 'clair' : '';
+    if (!joue) bipWebAudio();
+    if (new Date().getTime() - alarmeDebut > 3 * 60000) arreterAlarme(); // s'arrête seul après 3 minutes
+  }, 1200);
+  if (!joue) bipWebAudio();
+}
+function arreterAlarme() {
+  clearInterval(alarmeMinuterie);
+  try { if (sonAlarme) { sonAlarme.pause(); sonAlarme.currentTime = 0; } } catch (e) {}
+  $('alarme').style.display = 'none';
+  if (MIN.etat === 'sonne') { MIN.etat = 'arret'; mSauver(); }
+  mAfficher();
+}
+mAfficher();
+setInterval(mTic, 500);
+
 // VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v10 – … »).
-var VERSION_PAGE = 'v13';
+var VERSION_PAGE = 'v14';
 var versionEnLigne = null;
 function prendreNouvelleVersion() {
   try { window.applicationCache.swapCache(); } catch (e) {}
@@ -633,6 +778,8 @@ function forcerMiseAJour() {
 }
 var secoursVersion = null;
 function verifierVersion() {
+  // Pas de rechargement pendant qu'un minuteur tourne ou sonne (le son serait perdu)
+  if (MIN.etat === 'marche' || MIN.etat === 'sonne') return;
   try {
     if (window.applicationCache && window.applicationCache.status === 4) { prendreNouvelleVersion(); return; }
     var x = new XMLHttpRequest();
