@@ -56,7 +56,15 @@
   .ev.clic { cursor: pointer; }
   /* Encadré « Liste de courses » */
   .courses { background: #fff; border: 1px solid #f6dcd2; border-left: 6px solid #f08369; border-radius: 10px;
-             padding: 10px 16px; margin: 0 120px 18px 0; cursor: pointer; }
+             padding: 10px 16px; margin: 0 120px 18px 0; }
+  .courses .ligne, .courses .suivante { cursor: pointer; }
+  .courses .suivante { margin-top: 8px; padding-top: 6px; border-top: 1px solid #f6dcd2; font-size: 20px; color: #8a6d66; }
+  .courses .apercu.rien { color: #9a8f86; }
+  .onglets { margin: 0 0 18px; white-space: normal; }
+  .ong { display: inline-block; font-size: 24px; padding: 10px 20px; margin-right: 10px; border-radius: 10px; background: #f6dcd2; color: #3a2622; cursor: pointer; }
+  .ong.actif { background: #f08369; color: #fff; }
+  .repasT { font-size: 26px; font-weight: 700; color: #e0573f; margin: 18px 0 4px; white-space: normal; }
+  #recette .note { font-size: 22px; color: #8a6d66; white-space: normal; margin-bottom: 10px; }
   .courses h2 { margin: 0 0 4px; font-size: 18px; color: #e0573f; text-transform: uppercase; letter-spacing: 1px; }
   .courses h2 span { color: #8a6d66; font-weight: 400; text-transform: none; letter-spacing: 0; }
   .courses .apercu { font-size: 22px; line-height: 1.3; color: #3a2622; }
@@ -253,6 +261,7 @@ function afficherAgenda() {
     }
     if (RE_MENU.test(e.titre)) { menus.push(e); continue; }
     if (RE_COURSES.test(e.titre)) { courses.push(e); continue; } // liste de courses : encadré à part
+    if (f <= auj) continue; // déjà passé (les données commencent le lundi de la semaine)
     if (estCours(e.titre)) continue; // horaires de cours : affichés dans « Les enfants » et la vue semaine
     if (RE_ANNIV.test(e.titre)) {
       if (cleJour(d) === cleJour(auj)) { rappels.push(texteAnniv(e.titre, d.getFullYear()) + ' !'); continue; }
@@ -288,7 +297,7 @@ function afficherAgenda() {
     r += '</div>';
   }
   $('rappels').innerHTML = r;
-  afficherCourses(courses, auj, demain);
+  afficherCourses(courses, menus, auj);
 
   // Agenda
   var html = '';
@@ -417,33 +426,107 @@ function ouvrirRecette(k) {
   $('recette').style.display = 'block';
   $('recette').scrollTop = 0;
 }
-// Liste de courses : celle qui couvre aujourd'hui (sinon la prochaine, dans les 3 jours), dans un encadré à part
-var listeCourses = null;
-function afficherCourses(liste, auj, demain) {
-  var choix = null, limite = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + 3);
-  for (var i = 0; i < liste.length; i++) {
-    var d = lireDate(liste[i].debut), f = lireDate(liste[i].fin);
-    var enCours = d < demain && f > auj;
-    if (!enCours && (d >= limite || f <= auj)) continue;
-    if (!choix || (enCours && !choix.enCours) || (enCours === choix.enCours && (enCours ? d > choix.d : d < choix.d))) choix = { e: liste[i], d: d, enCours: enCours };
-  }
-  listeCourses = choix ? choix.e : null;
-  if (!choix) { $('courses').innerHTML = ''; return; }
-  var lignes = String(choix.e.description || '').split('\n'), articles = [];
-  for (var j = 0; j < lignes.length; j++) {
-    var m = /^\s*[-•*]\s*(.+)$/.exec(lignes[j]);
-    if (m) articles.push(m[1]);
-  }
-  var sousTitre = echapper(choix.e.titre.replace(RE_COURSES, '').replace(/^[\s:–-]+/, ''));
-  var apercu = articles.length ? echapper(articles.slice(0, 3).join(' · ')) + (articles.length > 3 ? '…' : '') : '';
-  $('courses').innerHTML = '<div class="courses" onclick="ouvrirCourses()"><h2>Liste de courses ' + (sousTitre ? '<span>' + sousTitre + '</span>' : '') + '</h2>' +
-    '<div class="apercu">' + apercu + ' <span class="voir">› voir' + (articles.length ? ' les ' + articles.length + ' articles' : '') + '</span></div></div>';
+// Listes de courses par semaine (lundi → dimanche) : la semaine en cours reste toujours affichée.
+// « Liste totale » = l'événement « Liste de courses … » de la semaine (sinon les ingrédients des recettes),
+// « Par repas » = les ingrédients de chaque menu de la semaine.
+var semainesCourses = [];
+function lundiDe(d) {
+  var l = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  l.setDate(l.getDate() - (l.getDay() + 6) % 7);
+  return l;
 }
-function ouvrirCourses() {
-  var e = listeCourses;
-  if (!e) return;
-  $('recetteTitre').innerHTML = echapper(e.titre);
-  $('recetteTexte').innerHTML = echapper(e.description || 'La liste est vide.');
+function texteSemaine(l) { return 'semaine du ' + (l.getDate() === 1 ? '1er' : l.getDate()) + ' ' + MOIS[l.getMonth()]; }
+function ingredientsDe(desc) {
+  var lignes = String(desc || '').split('\n'), res = [], dedans = false;
+  for (var i = 0; i < lignes.length; i++) {
+    var l = lignes[i];
+    if (/^\s*ingr[ée]dients?\b/i.test(l)) { dedans = true; continue; }
+    if (dedans && /^\s*([ée]tapes?|pr[ée]paration)\b/i.test(l)) break;
+    if (dedans && l.replace(/\s/g, '')) res.push(l);
+  }
+  return res;
+}
+function articlesDe(lignes) {
+  var res = [];
+  for (var i = 0; i < lignes.length; i++) {
+    var m = /^\s*[-•*]\s*(.+)$/.exec(lignes[i]);
+    if (m) res.push(m[1]);
+  }
+  return res;
+}
+function listeTotale(sm) {
+  if (sm.liste) return { lignes: String(sm.liste.description || '').split('\n'), auto: false };
+  var lignes = [];
+  for (var i = 0; i < sm.repas.length; i++) {
+    var a = articlesDe(ingredientsDe(sm.repas[i].description));
+    for (var j = 0; j < a.length; j++) lignes.push('- ' + a[j]);
+  }
+  return { lignes: lignes, auto: true };
+}
+function nomRepas(m) {
+  var d = lireDate(m.debut);
+  return JOURS[d.getDay()].substr(0, 3) + '. ' + d.getDate() + (m.journee ? '' : (d.getHours() < 15 ? ' · midi' : ' · soir')) +
+         ' – ' + m.titre.replace(RE_MENU, '');
+}
+function afficherCourses(courses, menus, auj) {
+  var lundi = lundiDe(auj), semaines = [], i, k;
+  for (k = 0; k < 3; k++) {
+    var l = new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate() + 7 * k);
+    semaines.push({ lundi: l, cle: cleJour(l), liste: null, repas: [] });
+  }
+  function semaineDe(d) {
+    var c = cleJour(lundiDe(d));
+    for (var s = 0; s < semaines.length; s++) if (semaines[s].cle === c) return semaines[s];
+    return null;
+  }
+  for (i = 0; i < courses.length; i++) {
+    var sc = semaineDe(lireDate(courses[i].debut));
+    if (sc && !sc.liste) sc.liste = courses[i];
+  }
+  var tri = menus.slice(0).sort(function (a, b) { return a.debut < b.debut ? -1 : 1; });
+  for (i = 0; i < tri.length; i++) {
+    var sr = semaineDe(lireDate(tri[i].debut));
+    if (sr) sr.repas.push(tri[i]);
+  }
+  semainesCourses = semaines;
+  var cur = semaines[0], arts = articlesDe(listeTotale(cur).lignes);
+  var html = '<div class="courses"><div class="ligne" onclick="ouvrirCourses(0)"><h2>Liste de courses <span>' + texteSemaine(cur.lundi) + '</span></h2>';
+  if (arts.length) {
+    html += '<div class="apercu">' + echapper(arts.slice(0, 3).join(' · ')) + (arts.length > 3 ? '…' : '') +
+            ' <span class="voir">› voir les ' + arts.length + ' articles' + (cur.repas.length ? ' · ' + cur.repas.length + ' repas' : '') + '</span></div>';
+  } else {
+    html += '<div class="apercu rien">Pas encore de repas prévus cette semaine <span class="voir">› voir</span></div>';
+  }
+  html += '</div>';
+  for (k = 1; k < semaines.length; k++) {
+    var sm = semaines[k];
+    if (!sm.liste && !sm.repas.length) continue;
+    html += '<div class="suivante" onclick="ouvrirCourses(' + k + ')">' + (k === 1 ? 'Semaine prochaine' : 'Dans 2 semaines') +
+            ' (' + texteSemaine(sm.lundi).replace('semaine ', '') + ')' + (sm.repas.length ? ' · ' + sm.repas.length + ' repas' : '') +
+            ' <span class="voir">› voir</span></div>';
+  }
+  $('courses').innerHTML = html + '</div>';
+}
+function ouvrirCourses(k, onglet) {
+  var sm = semainesCourses[k];
+  if (!sm) return;
+  onglet = onglet || 'total';
+  var html = '<div class="onglets"><span class="ong' + (onglet === 'total' ? ' actif' : '') + '" onclick="ouvrirCourses(' + k + ',\'total\')">Liste totale</span>' +
+             '<span class="ong' + (onglet === 'repas' ? ' actif' : '') + '" onclick="ouvrirCourses(' + k + ',\'repas\')">Par repas (' + sm.repas.length + ')</span></div>';
+  if (onglet === 'total') {
+    var t = listeTotale(sm);
+    if (!t.lignes.join('').replace(/\s/g, '')) html += '<div class="note">Pas encore de liste pour cette semaine. Demandez à Claude de la préparer.</div>';
+    else html += (t.auto ? '<div class="note">Liste faite à partir des recettes de la semaine.</div>' : '') + echapper(t.lignes.join('\n'));
+  } else {
+    if (!sm.repas.length) html += '<div class="note">Pas encore de repas prévus cette semaine.</div>';
+    for (var i = 0; i < sm.repas.length; i++) {
+      var ing = ingredientsDe(sm.repas[i].description);
+      html += '<div class="repasT">' + echapper(nomRepas(sm.repas[i])) + '</div>' +
+              (ing.length ? echapper(ing.join('\n')) : '<div class="note">Pas de recette pour ce plat.</div>');
+    }
+  }
+  $('recetteTitre').innerHTML = 'Liste de courses – ' + texteSemaine(sm.lundi);
+  $('recetteTexte').innerHTML = html;
   $('recette').style.display = 'block';
   $('recette').scrollTop = 0;
 }
@@ -532,7 +615,7 @@ setInterval(rafraichir, RAFRAICHIR_MIN * 60000);
 
 // Mises à jour de la page (sans rien toucher sur l'iPad)
 // VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v10 – … »).
-var VERSION_PAGE = 'v12';
+var VERSION_PAGE = 'v13';
 var versionEnLigne = null;
 function prendreNouvelleVersion() {
   try { window.applicationCache.swapCache(); } catch (e) {}
