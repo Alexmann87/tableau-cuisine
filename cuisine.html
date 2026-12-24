@@ -96,6 +96,9 @@
             background: #e0573f; color: #fff; padding-top: 170px; cursor: pointer; }
   #alarme.clair { background: #f8a088; }
   #alarme .t { font-size: 90px; font-weight: 700; }
+  #alarme .t.long { font-size: 60px; line-height: 1.2; padding: 0 40px; }
+  #alarme .q { font-size: 28px; text-transform: uppercase; letter-spacing: 2px; opacity: .85; margin-bottom: 16px; }
+  .rappels .son { font-size: 18px; color: #8a5a00; padding-top: 6px; }
   #alarme .s { font-size: 30px; margin-top: 20px; }
   #alarme .b { display: inline-block; margin-top: 50px; font-size: 40px; font-weight: 700; padding: 22px 60px; border-radius: 16px;
                background: #fff; color: #e0573f; }
@@ -159,7 +162,7 @@
 </div>
 <div class="droite"><div id="btnSemaine" onclick="ouvrirSemaine(0)">Semaine ›</div><div id="rappels"></div><div id="courses"></div><div id="agenda"></div><div id="marches"></div></div>
 <div id="semaine"><div id="semaineNav" onclick="basculerSemaine()"></div><div id="fermerSemaine" onclick="fermerSemaine()">Fermer ×</div><h1 id="semaineTitre"></h1><div id="semaineGrille"></div></div>
-<div id="minuteur"><div id="mFermer" onclick="fermerMinuteur()">Fermer ×</div><h1>Minuteur</h1><div id="mAffiche">00:00</div><div class="rangee"><span class="b" onclick="mAjouter(60)">1 min</span><span class="b" onclick="mAjouter(120)">2 min</span><span class="b" onclick="mAjouter(180)">3 min</span><span class="b" onclick="mAjouter(300)">5 min</span><span class="b" onclick="mAjouter(480)">8 min</span><span class="b" onclick="mAjouter(600)">10 min</span></div><div class="rangee"><span class="b" onclick="mAjouter(720)">12 min</span><span class="b" onclick="mAjouter(900)">15 min</span><span class="b" onclick="mAjouter(1200)">20 min</span><span class="b" onclick="mAjouter(1800)">30 min</span><span class="b" onclick="mAjouter(2700)">45 min</span><span class="b" onclick="mAjouter(3600)">1 h</span></div><div class="rangee"><span class="b" onclick="mAjouter(-60)">− 1 min</span><span class="b" onclick="mAjouter(-10)">− 10 s</span><span class="b" onclick="mAjouter(10)">+ 10 s</span><span class="b" onclick="mAjouter(30)">+ 30 s</span></div><div class="rangee" id="mActions"></div></div><div id="alarme" onclick="arreterAlarme()"><div class="t">C'est prêt !</div><div class="s" id="alarmeTexte"></div><div class="b">Arrêter</div></div><div id="recette"><div id="fermer" onclick="fermerRecette()">Fermer ×</div><h1 id="recetteTitre"></h1><div class="texte" id="recetteTexte"></div></div>
+<div id="minuteur"><div id="mFermer" onclick="fermerMinuteur()">Fermer ×</div><h1>Minuteur</h1><div id="mAffiche">00:00</div><div class="rangee"><span class="b" onclick="mAjouter(60)">1 min</span><span class="b" onclick="mAjouter(120)">2 min</span><span class="b" onclick="mAjouter(180)">3 min</span><span class="b" onclick="mAjouter(300)">5 min</span><span class="b" onclick="mAjouter(480)">8 min</span><span class="b" onclick="mAjouter(600)">10 min</span></div><div class="rangee"><span class="b" onclick="mAjouter(720)">12 min</span><span class="b" onclick="mAjouter(900)">15 min</span><span class="b" onclick="mAjouter(1200)">20 min</span><span class="b" onclick="mAjouter(1800)">30 min</span><span class="b" onclick="mAjouter(2700)">45 min</span><span class="b" onclick="mAjouter(3600)">1 h</span></div><div class="rangee"><span class="b" onclick="mAjouter(-60)">− 1 min</span><span class="b" onclick="mAjouter(-10)">− 10 s</span><span class="b" onclick="mAjouter(10)">+ 10 s</span><span class="b" onclick="mAjouter(30)">+ 30 s</span></div><div class="rangee" id="mActions"></div></div><div id="alarme" onclick="arreterAlarme()"><div class="q" id="alarmeQuoi"></div><div class="t" id="alarmeTitre">C'est prêt !</div><div class="s" id="alarmeTexte"></div><div class="b">Arrêter</div></div><div id="recette"><div id="fermer" onclick="fermerRecette()">Fermer ×</div><h1 id="recetteTitre"></h1><div class="texte" id="recetteTexte"></div></div>
 
 <script>
 // Tableau de la cuisine – version 3 (hébergée, fonctionne hors connexion).
@@ -273,7 +276,7 @@ var platsAffiches = [];
 var detailsAffiches = [];
 function afficherAgenda() {
   var evs = (donnees && donnees.evenements) || [];
-  var parJour = {}, rappels = [], menus = [], courses = [];
+  var parJour = {}, rappels = [], menus = [], courses = [], rappelsAHeure = [];
   var maintenant = new Date();
   var auj = new Date(); auj.setHours(0, 0, 0, 0);
   var demain = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + 1);
@@ -281,7 +284,8 @@ function afficherAgenda() {
     var e = evs[i], d = lireDate(e.debut), f = lireDate(e.fin);
     if (RE_RAPPEL.test(e.titre)) {
       // rappel : affiché le(s) jour(s) qu'il couvre, dans l'encadré jaune
-      if (d < demain && (f > auj || cleJour(d) === cleJour(auj))) rappels.push(e.titre.replace(RE_RAPPEL, ''));
+      if (d < demain && (f > auj || cleJour(d) === cleJour(auj))) rappels.push((e.journee ? '' : deux(d.getHours()) + 'h' + deux(d.getMinutes()) + ' · ') + e.titre.replace(RE_RAPPEL, ''));
+      if (!e.journee) rappelsAHeure.push(e); // rappel avec une heure : il sonne à cette heure-là
       continue;
     }
     if (RE_MENU.test(e.titre)) { menus.push(e); continue; }
@@ -319,8 +323,10 @@ function afficherAgenda() {
   if (rappels.length) {
     r = '<div class="rappels"><h2>À ne pas oublier</h2>';
     for (var x = 0; x < rappels.length; x++) r += '<div>• ' + echapper(rappels[x]) + '</div>';
+    if (!sonPret && rappelAVenir(rappelsAHeure)) r += '<div class="son">Touchez l\'écran une fois pour activer le bip des rappels</div>';
     r += '</div>';
   }
+  rappelsProgrammes = rappelsAHeure;
   $('rappels').innerHTML = r;
   afficherCourses(courses, menus, auj);
 
@@ -693,7 +699,7 @@ function mTic() {
   if (MIN.etat === 'marche' && mReste() <= 0) {
     var duree = MIN.duree;
     MIN = { etat: 'sonne', duree: 0, fin: 0, reste: 0 }; mSauver();
-    lancerAlarme(duree);
+    lancerAlarme('', 'C\'est prêt !', duree ? 'Minuteur de ' + mTexte(duree) + ' terminé' : 'Minuteur terminé');
   }
   if (MIN.etat === 'marche' || MIN.etat === 'pause') mAfficher();
 }
@@ -729,8 +735,11 @@ function bipWebAudio() {
     }
   } catch (e) {}
 }
-function lancerAlarme(duree) {
-  $('alarmeTexte').innerHTML = duree ? 'Minuteur de ' + mTexte(duree) + ' terminé' : 'Minuteur terminé';
+function lancerAlarme(quoi, titre, texte) {
+  $('alarmeQuoi').innerHTML = echapper(quoi);
+  $('alarmeTitre').innerHTML = echapper(titre);
+  $('alarmeTitre').className = titre.length > 14 ? 't long' : 't';
+  $('alarmeTexte').innerHTML = echapper(texte);
   $('alarme').style.display = 'block';
   $('minuteur').style.display = 'none';
   mAfficher();
@@ -741,7 +750,8 @@ function lancerAlarme(duree) {
   alarmeMinuterie = setInterval(function () {
     clair = !clair; $('alarme').className = clair ? 'clair' : '';
     if (!joue) bipWebAudio();
-    if (new Date().getTime() - alarmeDebut > 3 * 60000) arreterAlarme(); // s'arrête seul après 3 minutes
+    // au bout de 3 minutes : plus de bip, mais le message reste affiché jusqu'à ce qu'on le touche
+    if (new Date().getTime() - alarmeDebut > 3 * 60000) { clearInterval(alarmeMinuterie); $('alarme').className = ''; }
   }, 1200);
   if (!joue) bipWebAudio();
 }
@@ -750,13 +760,56 @@ function arreterAlarme() {
   try { if (sonAlarme) { sonAlarme.pause(); sonAlarme.currentTime = 0; } } catch (e) {}
   $('alarme').style.display = 'none';
   if (MIN.etat === 'sonne') { MIN.etat = 'arret'; mSauver(); }
+  if (alarmeRappel) { marquerRappel(alarmeRappel); alarmeRappel = null; }
   mAfficher();
+  verifierRappels(); // un autre rappel à la même heure ?
 }
+// ---- Rappels à heure fixe : « Rappel : … » avec une heure dans l'agenda Famille ----
+// À l'heure dite : bip + message en grand. Il sonne jusqu'à 30 min après l'heure (si l'iPad était éteint),
+// une seule fois (mémorisé dans l'iPad).
+var rappelsProgrammes = rappelsProgrammes || [], alarmeRappel = null, sonPret = false; // (la liste a pu être remplie avant)
+function cleRappel(e) { return e.debut + '|' + e.titre; }
+function rappelsFaits() { try { return JSON.parse(localStorage.getItem('tableauRappelsFaits') || '{}'); } catch (e) { return {}; } }
+function marquerRappel(cle) {
+  var f = rappelsFaits(), cles = [], k;
+  f[cle] = new Date().getTime();
+  for (k in f) cles.push(k);
+  cles.sort(function (a, b) { return f[a] - f[b]; });
+  while (cles.length > 60) delete f[cles.shift()];
+  try { localStorage.setItem('tableauRappelsFaits', JSON.stringify(f)); } catch (e) {}
+}
+function rappelAVenir(liste) {
+  var n = new Date().getTime(), f = rappelsFaits();
+  for (var i = 0; i < liste.length; i++) {
+    var t = lireDate(liste[i].debut).getTime();
+    if (t + 30 * 60000 > n && t - n < 24 * 3600000 && !f[cleRappel(liste[i])]) return true;
+  }
+  return false;
+}
+function verifierRappels() {
+  if ($('alarme').style.display === 'block') return;
+  var n = new Date().getTime(), f = rappelsFaits();
+  for (var i = 0; i < rappelsProgrammes.length; i++) {
+    var e = rappelsProgrammes[i], d = lireDate(e.debut), t = d.getTime();
+    if (n >= t && n < t + 30 * 60000 && !f[cleRappel(e)]) {
+      alarmeRappel = cleRappel(e);
+      lancerAlarme('Rappel · ' + deux(d.getHours()) + 'h' + deux(d.getMinutes()), e.titre.replace(RE_RAPPEL, ''), e.description || '');
+      return;
+    }
+  }
+}
+// Le vieux Safari ne joue un son qu'après un toucher : le premier toucher sur l'écran active le bip
+function activerSon() {
+  debloquerSon();
+  if (!sonPret) { sonPret = true; if (donnees) afficherAgenda(); }
+}
+try { document.addEventListener('touchend', activerSon, false); document.addEventListener('click', activerSon, false); } catch (e) {}
+setInterval(verifierRappels, 5000);
 mAfficher();
 setInterval(mTic, 500);
 
 // VERSION_PAGE doit être identique au numéro écrit dans cuisine.appcache (« … cuisine v10 – … »).
-var VERSION_PAGE = 'v15';
+var VERSION_PAGE = 'v16';
 var versionEnLigne = null;
 function prendreNouvelleVersion() {
   try { window.applicationCache.swapCache(); } catch (e) {}
@@ -775,7 +828,7 @@ function forcerMiseAJour() {
 var secoursVersion = null;
 function verifierVersion() {
   // Pas de rechargement pendant qu'un minuteur tourne ou sonne (le son serait perdu)
-  if (MIN.etat === 'marche' || MIN.etat === 'sonne') return;
+  if (MIN.etat === 'marche' || MIN.etat === 'sonne' || $('alarme').style.display === 'block') return;
   try {
     if (window.applicationCache && window.applicationCache.status === 4) { prendreNouvelleVersion(); return; }
     var x = new XMLHttpRequest();
